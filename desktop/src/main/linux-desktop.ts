@@ -86,7 +86,9 @@ function sameFile(source: string, target: string): boolean {
  * 任何失败都只打日志——注册桌面图标失败不该拦着软件启动。
  */
 export function ensureLinuxDesktopIntegration(): void {
-  if (process.platform !== 'linux' || !app.isPackaged) {
+  // 只有 AppImage 需要自注册：deb/rpm 安装后系统已有 /usr/share/applications 条目，
+  // 再往用户目录写一份会造成重名条目、卸载后残留。
+  if (process.platform !== 'linux' || !app.isPackaged || !process.env['APPIMAGE']) {
     return
   }
   try {
