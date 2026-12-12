@@ -1,0 +1,10 @@
+{
+  "id": "hellodemo-chat",
+  "name": "HelloDemo 聊天界面",
+  "version": "1.0.0",
+  "description": "示例：接管聊天主区，展示消息、发送、停止。",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "slots": ["chat.main"],
+  "permissions": ["chat.read", "chat.send"]
+}

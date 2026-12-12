@@ -1,0 +1,84 @@
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+# 桌面端的打包图标（icon.png / icon.ico / icons/）属于源码，不能跟着 Gradle 的 build/ 一起忽略
+!desktop/build/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+# 桌面端打包产物（AppImage / 安装包）不入库
+desktop/release/
+desktop/out/
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### 开源仓：本地运行/构建产物与内部资料 ###
+node_modules/
+desktop/node_modules/
+desktop/out/
+desktop/release/
+desktop/*.tsbuildinfo
+desktop/electron.vite.config.*.mjs
+*.tgz
+!desktop/vendor/*.tgz
+*.tar.gz
+desktop/.tmp*/
+.workbuddy/
+.aitest/
+.chartlab/
+.tmp/
+.Trash-0/
+.preview/
+.screenshots/
+.trae/
+.trae-html-share-packages/
+.idea/
+docs/deep9999-business-summary.md
+# 内部设计与费用复盘文档，不随开源仓发布
+/*方案.md
+/*设计.md
+/*分析.md
+/*复盘.md
+/*评估.md
+/*实证.md
+/*明细-*.md
+/*输入输出-*.md
+/TOKEN_OPTIMIZATION.md
+# AppImage 解包残留，不属于源码
+/squashfs-root/
+desktop/.appimage-extract/

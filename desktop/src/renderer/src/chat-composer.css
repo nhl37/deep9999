@@ -1,0 +1,413 @@
+/* 聊天输入框底部操作栏：右下角只留「模型」下拉 */
+
+.composer-foot-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.composer-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+/* 回答风格：与模型选择并排，切换只影响之后发出的提问 */
+.style-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.style-pill {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+  white-space: nowrap;
+  outline: none;
+  cursor: pointer;
+}
+
+.style-pill:hover,
+.style-pill:focus {
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+
+.style-pill.active {
+  border-color: var(--accent-strong);
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+.style-pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.style-separator {
+  width: 1px;
+  height: 16px;
+  flex-shrink: 0;
+  background: var(--border);
+}
+
+/* 输入框右下角：选模型。一个模型一项，列表不会很长；思考强度在设置画面里改。
+   白底 + 正常字色：模型下拉必须一眼看出「可以点」，不能用灰底灰字显得像禁用 */
+.model-pill {
+  max-width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 10.5px;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  outline: none;
+  cursor: pointer;
+}
+
+.model-pill-model {
+  max-width: 150px;
+}
+
+.model-pill:hover,
+.model-pill:focus {
+  border-color: var(--accent-strong);
+  background: var(--bg-elev);
+  color: var(--text-strong);
+}
+
+/* 未配置模型时仍保持白底，只降字色和光标，不让整块变灰 */
+.model-pill:disabled {
+  background: var(--bg-elev);
+  color: var(--muted);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+.auto-test-select {
+  max-width: 128px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--bg-elevated, transparent);
+  color: var(--text);
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+/* 输入框左下角：先确认再修改 / 自动分析（复用 auto-test-select 的窄下拉样式） */
+.modify-mode-select {
+  max-width: 112px;
+  flex-shrink: 0;
+}
+
+/* 输入框左下角：修改方式只读展示。恒打勾、点不动，用来说明本软件不会在未确认时改文件 */
+.modify-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: default;
+  user-select: none;
+}
+
+.modify-lock input {
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: default;
+}
+
+/* ---------------- 自动测试进度 ---------------- */
+
+/* 输入框上方常驻一条：宿主在回答之后同步跑测试计划，不显示进度就像卡死 */
+.test-progress {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--border-soft);
+  border-left: 2px solid var(--accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.test-progress.done {
+  border-left-color: var(--ok-border, var(--accent));
+  background: var(--bg-soft);
+}
+
+.test-progress-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+
+.test-progress-mark {
+  flex-shrink: 0;
+  color: var(--ok, #2e7d32);
+}
+
+.test-progress-tail {
+  margin-left: auto;
+  flex-shrink: 0;
+  opacity: 0.75;
+}
+
+/* ---------------- 需求列表 ---------------- */
+
+/* 输入框上方一条：把一句话记成需求，之后点一下填回输入框 */
+.requirement-bar {
+  margin-bottom: 6px;
+}
+
+.requirement-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.requirement-toggle,
+.requirement-record,
+.requirement-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font: inherit;
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.requirement-toggle:hover,
+.requirement-record:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+
+.requirement-record:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.requirement-clear {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+}
+
+.requirement-clear:hover {
+  color: var(--danger);
+}
+
+.requirement-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 120px;
+  margin-top: 5px;
+  overflow-y: auto;
+}
+
+.requirement-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px 4px 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 10.5px;
+}
+
+.requirement-chip:hover {
+  border-color: var(--accent-strong);
+}
+
+.requirement-text {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.requirement-text:hover {
+  color: var(--accent);
+}
+
+.requirement-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.requirement-remove:hover {
+  color: var(--danger);
+}
+
+.requirement-empty {
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+/* ---------------- 附件 ---------------- */
+
+.composer {
+  position: relative;
+}
+
+.composer.dragging {
+  outline: 1px dashed var(--accent);
+  outline-offset: -4px;
+}
+
+.attachment-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.attachment-chip,
+.msg-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.attachment-chip.image {
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.attachment-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+
+.attachment-size {
+  color: var(--muted);
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+.attachment-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: zoom-in;
+}
+
+.attachment-preview:hover .attachment-name {
+  color: var(--text-strong);
+}
+
+.attachment-thumb {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.msg-attachment.image {
+  border-color: var(--accent-soft);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  cursor: zoom-in;
+}
+
+.attachment-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.attachment-remove:hover {
+  color: var(--danger);
+}
+
+.composer-drop-hint {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed var(--accent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent-soft) 85%, transparent);
+  color: var(--text-strong);
+  font-size: 12px;
+  pointer-events: none;
+}

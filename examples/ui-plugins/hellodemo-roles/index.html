@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 角色示例</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: #e5e7eb;
+        --muted: #6b7280;
+        --soft: #f6f8fa;
+        --bg: #fff;
+        --fg: #1b1f24;
+      }
+      html[data-theme='dark'] {
+        --line: #2a2f37;
+        --muted: #9aa4b2;
+        --soft: #1d2127;
+        --bg: #16181d;
+        --fg: #e6e8eb;
+      }
+      body {
+        margin: 0;
+        padding: 14px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 12.5px/1.65 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      h1 {
+        font-size: 14px;
+        margin: 0 0 6px;
+      }
+      .hint {
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .role {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        padding: 9px 11px;
+        margin-bottom: 8px;
+      }
+      .role h2 {
+        font-size: 12.5px;
+        margin: 0 0 3px;
+      }
+      .role p {
+        margin: 0;
+        color: var(--muted);
+      }
+      code {
+        background: rgba(127, 127, 127, 0.16);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .actions {
+        margin-top: 12px;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HelloDemo 角色示例</h1>
+    <p class="hint">
+      本插件在 <code>plugin.json</code> 里声明了 2 个角色。安装并启用后，打开 设置 → 角色
+      即可看到；它们默认不勾选，需要你手动勾选启用。插件停用或卸载后它们会自动消失。
+    </p>
+
+    <div class="role">
+      <h2>审查员（只读示例）</h2>
+      <p>editable=false：宿主里只能勾选启用、只读查看工具，提示词不可见也不可改。</p>
+    </div>
+    <div class="role">
+      <h2>讲解员（可编辑示例）</h2>
+      <p>editable=true：宿主里可以改名称、说明、提示词与工具，但不能删除。</p>
+    </div>
+    <p class="hint">
+      角色 id 实际是 <code>plugin:hellodemo-roles:reviewer</code> 这种格式；tools
+      可填宿主已有工具名（见 设置 → 工具列表）或本插件 plugin.json 里 tools[] 声明的工具名。
+    </p>
+
+    <div class="actions">
+      <button id="closePanel" title="关闭后从右侧标签栏隐藏，可再次打开">关闭面板</button>
+    </div>
+
+    <script>
+      const instanceId = new URLSearchParams(location.search).get('instanceId') || ''
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+      const pending = new Map()
+      let seq = 0
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+      function request(method, params = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params })
+        })
+      }
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (!message || message.source !== 'deep9999-host' || message.instanceId !== instanceId) {
+          return
+        }
+        if (message.type === 'init') {
+          const theme = message.payload?.theme
+          document.documentElement.dataset.theme =
+            theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+      post({ type: 'ready' })
+      document.getElementById('closePanel').onclick = () =>
+        request('ui.closePanel').catch((error) => alert(error.message))
+    </script>
+  </body>
+</html>

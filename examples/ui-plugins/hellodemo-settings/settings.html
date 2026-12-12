@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>提示词（示例）</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: #e5e7eb;
+        --muted: #6b7280;
+        --soft: #f6f8fa;
+        --bg: #fff;
+        --fg: #1b1f24;
+      }
+      html[data-theme='dark'] {
+        --line: #2a2f37;
+        --muted: #9aa4b2;
+        --soft: #1d2127;
+        --bg: #16181d;
+        --fg: #e6e8eb;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 12.5px/1.6 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      .bar {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      input {
+        flex: 1;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 6px 9px;
+        background: var(--soft);
+        color: inherit;
+        font: inherit;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .list {
+        display: grid;
+        gap: 6px;
+        max-height: calc(100vh - 90px);
+        overflow: auto;
+      }
+      details {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--soft);
+        padding: 7px 10px;
+      }
+      summary {
+        cursor: pointer;
+      }
+      summary span {
+        color: var(--muted);
+        margin-left: 8px;
+      }
+      pre {
+        margin: 8px 0 2px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font: 11.5px/1.55 ui-monospace, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <input id="query" placeholder="搜索标题 / 内容 / 文件名" />
+      <span class="muted" id="count">读取中…</span>
+    </div>
+    <div class="list" id="list"></div>
+
+    <script>
+      // ── 设置页桥：与面板页同一套报文，方法只有 context.get / prompts.list ──
+      const instanceId = new URLSearchParams(location.search).get('instanceId') || ''
+      const pending = new Map()
+      let seq = 0
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+      let entries = []
+
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+
+      function request(method, params = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params })
+        })
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme =
+          theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme || 'light'
+      }
+
+      function render() {
+        const query = document.getElementById('query').value.trim().toLowerCase()
+        const list = document.getElementById('list')
+        const items = entries.filter((item) =>
+          query
+            ? [item.title, item.when, item.source, item.text].some((field) =>
+                String(field).toLowerCase().includes(query)
+              )
+            : true
+        )
+        list.textContent = ''
+        for (const item of items) {
+          const box = document.createElement('details')
+          const summary = document.createElement('summary')
+          summary.textContent = item.title
+          const meta = document.createElement('span')
+          meta.textContent = `${item.category} · ${item.source}`
+          summary.appendChild(meta)
+          const body = document.createElement('pre')
+          body.textContent = item.text
+          box.appendChild(summary)
+          box.appendChild(body)
+          list.appendChild(box)
+        }
+        if (!items.length) {
+          const empty = document.createElement('div')
+          empty.className = 'muted'
+          empty.textContent = '没有匹配的提示词。'
+          list.appendChild(empty)
+        }
+        document.getElementById('count').textContent = `${items.length} / ${entries.length} 条`
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (
+          !message ||
+          message.source !== 'deep9999-host' ||
+          message.apiVersion !== 1 ||
+          message.instanceId !== instanceId
+        ) {
+          return
+        }
+        if (message.type === 'init') {
+          applyTheme(message.payload?.theme)
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+
+      document.getElementById('query').addEventListener('input', render)
+      post({ type: 'ready' })
+
+      request('prompts.list')
+        .then((list) => {
+          entries = Array.isArray(list) ? list : []
+          render()
+        })
+        .catch((error) => {
+          document.getElementById('count').textContent = '读取失败：' + error.message
+        })
+    </script>
+  </body>
+</html>

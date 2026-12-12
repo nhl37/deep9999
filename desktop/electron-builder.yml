@@ -1,0 +1,67 @@
+appId: com.deep9999.desktop
+productName: Deep9999
+directories:
+  output: release
+# 渲染依赖已打进 out/**；Playwright MCP 作为独立后端运行，精确携带其运行依赖。
+files:
+  - out/**/*
+  - build/icon.png
+  - package.json
+  - '!node_modules/**/*'
+extraResources:
+  - from: node_modules/@playwright/mcp
+    to: browser-mcp/node_modules/@playwright/mcp
+  - from: node_modules/playwright
+    to: browser-mcp/node_modules/playwright
+  - from: node_modules/playwright-core
+    to: browser-mcp/node_modules/playwright-core
+  # 代码索引运行时：files 里排除了 node_modules，而这两个包是懒加载的（只在生成调用链时
+  # 才 require），不能打进 bundle。放 asar 外的 resources 目录，按绝对路径加载。
+  # 只取真正用得到的单文件，避免背 23MB 的 typescript 整包和 .d.ts。
+  - from: node_modules/typescript/lib/typescript.js
+    to: parsers-runtime/typescript.js
+  - from: node_modules/web-tree-sitter/tree-sitter.cjs
+    to: parsers-runtime/tree-sitter.cjs
+  - from: node_modules/web-tree-sitter/tree-sitter.wasm
+    to: parsers-runtime/tree-sitter.wasm
+  # 操作回放引擎：由主进程用系统 python3 执行，脚本在 asar 里读不到，必须放到外面。
+  - from: resources/click-replay
+    to: click-replay
+  # 示例界面插件：首次启动复制到用户插件目录，安装后可直接在界面插件页试用。
+  - from: ../examples/ui-plugins
+    to: examples/ui-plugins
+  # 系统默认插件：混淆后的随包插件，启动时同步到用户插件目录并始终启用。
+  - from: resources/builtin-plugins
+    to: builtin-plugins
+  # 代码索引语法包：全量随包预装到 asar 外，避免运行时下载失败（内网/离线环境）。
+  # tree-sitter-wasms 解压约 50MB，全部语言 wasm 放到 resources/parsers/，
+  # 运行时由 parser-manager.resolveGrammarPath 优先命中预装路径，不再联网。
+  - from: node_modules/tree-sitter-wasms/out
+    to: parsers
+# 没有原生模块，跳过 rebuild 可以省掉每次数十秒
+npmRebuild: false
+asar: true
+# 发布页按文件名识别平台/arch，平台关键字必须出现在包名里。
+# 三个 target 都显式写 artifactName，避免默认名（Deep9999-0.1.18.AppImage）被判 [INVALID_PARAM]。
+win:
+  icon: build/icon.ico
+  artifactName: Deep9999-${version}-windows-${arch}.zip
+  target:
+    - zip
+mac:
+  icon: build/icon.png
+  artifactName: Deep9999-${version}-macos-${arch}.zip
+  target:
+    - zip
+linux:
+  # 直接给多尺寸图标集，避免打包时再转换一次（也让 AppImage 根目录的图标名固定为 deep9999-desktop）
+  icon: build/icons
+  # AppImage 的 ${arch} 会展开成 x86_64，跟发布页约定的 x64 不一致，这里写死。
+  artifactName: Deep9999-${version}-linux-x64.AppImage
+  target:
+    - AppImage
+  category: Development
+  # AppImage 里的可执行文件/desktop 都叫 deep9999-desktop，X11 的 WM_CLASS 也是它；
+  # 这里显式写成同一个值（默认会写成 productName=Deep9999，对不上就回落成 Electron 图标）
+  desktop:
+    StartupWMClass: deep9999-desktop

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>变更信息</title>
+<style>
+/* 兜底变量：与宿主浅/深两套对齐；脚本会把 appearance.vars 覆写到 :root，运行时与宿主逐值一致。 */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f8, #131416);
+  --bg-elev: light-dark(#ffffff, #191a1d);
+  --bg-soft: light-dark(#f1f1f3, #1f2124);
+  --bg-hover: light-dark(#ececee, #26282c);
+  --bg-active: light-dark(#e4e4e8, #2d3035);
+  --text: light-dark(#23252a, #d2d4d8);
+  --text-strong: light-dark(#101114, #f4f5f7);
+  --muted: light-dark(#6d7078, #8b8e95);
+  --border: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.1));
+  --border-soft: light-dark(#e8e8ea, rgba(255, 255, 255, 0.06));
+  --line: light-dark(#e8e8ea, rgba(255, 255, 255, 0.1));
+  --accent: light-dark(#3f4147, #c8ccd2);
+  --accent-soft: light-dark(rgba(0, 0, 0, 0.06), rgba(255, 255, 255, 0.07));
+  --accent-border: light-dark(#d4d4d8, rgba(255, 255, 255, 0.18));
+  --accent-glow: light-dark(rgba(0, 0, 0, 0.04), rgba(255, 255, 255, 0.06));
+  --ok: light-dark(#12805a, #35e0a6);
+  --warn: light-dark(#a86a12, #f0c35c);
+  --danger: light-dark(#c0392b, #ff5f6d);
+  --danger-text: light-dark(#c0392b, #ff8a95);
+  --pi-changed-bg: light-dark(#fdf1d3, rgba(240, 180, 41, 0.16));
+  --pi-changed-line: light-dark(#dcae4f, rgba(240, 180, 41, 0.45));
+  --pi-changed-text: light-dark(#7a4a00, #f2c14e);
+  --radius: 10px;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', 'Cascadia Code', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); overflow: hidden; }
+/*__PI_CSS__*/
+/* 面板外层：复用宿主 editor-pane 的 flex 列布局，但没有 tab 栏。 */
+.project-info-pane { height: 100%; }
+.pi-body { flex: 1; min-height: 0; }
+.pi-tree { flex: none; }
+</style>
+</head>
+<body>
+  <div class="editor-pane project-info-pane" id="pane" aria-label="变更信息">
+    <div class="pi-head">
+      <div class="pi-view-switch" role="tablist" aria-label="变更信息视角">
+        <button type="button" class="pi-head-btn" id="view-info" title="回到概览：Token 估算、过滤规则、业务摘要与清单原文">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          概览
+        </button>
+        <button type="button" class="pi-head-btn" id="view-changes">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          文件修改<span class="pi-count" id="view-changes-count"></span>
+        </button>
+        <span class="pi-head-meta" id="head-meta"></span>
+      </div>
+      <div class="pi-head-actions">
+        <button class="pi-head-btn" id="jump-history" title="向下滚动到「功能修改记录」：一行一个功能，点开看对应问答" style="display:none">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          功能修改记录
+        </button>
+      </div>
+    </div>
+    <div class="pi-body">
+      <aside class="pi-tree" id="tree" aria-label="文件清单"></aside>
+      <section class="pi-detail" id="detail"></section>
+    </div>
+  </div>
+
+<script>/* d9-plugin-obfuscated */</script>
+</body>
+</html>

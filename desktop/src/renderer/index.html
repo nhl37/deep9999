@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://deep9999.com; font-src 'self' data:; connect-src 'self' ws: http: https:; worker-src 'self' blob:; frame-src 'self' d9-plugin:;"
+    />
+    <title>www.deep9999.com</title>
+    <script>
+      // 首帧前先按上次生效的配色铺底色：设置走 IPC 异步读取，等它回来再切会闪一帧。
+      try {
+        var cached = localStorage.getItem('deep9999-theme')
+        if (cached === 'dark' || cached === 'light') {
+          document.documentElement.dataset.theme = cached
+        }
+      } catch (err) {
+        // 存储不可用时交给 CSS 与主进程窗口底色兜底。
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 联动</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1f24;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --soft: #f6f8fa;
+        --accent: #2563eb;
+        --user: #eef4ff;
+        --warn: #b45309;
+      }
+      html[data-theme='dark'] {
+        --bg: #16181d;
+        --fg: #e6e8eb;
+        --muted: #9aa4b2;
+        --line: #2a2f37;
+        --soft: #1d2127;
+        --accent: #6ea8fe;
+        --user: #1c2634;
+        --warn: #fbbf24;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.65 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      .hide {
+        display: none !important;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 7px;
+        padding: 5px 11px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      /* ── 聊天主区 ── */
+      #chat {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .chat-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      .chat-head strong {
+        font-size: 13px;
+      }
+      .chat-head span {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .chat-head button {
+        margin-left: auto;
+      }
+      #messages {
+        flex: 1;
+        overflow: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .msg {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 11px;
+        max-width: 900px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--user);
+      }
+      .msg .meta {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 10px 16px 14px;
+        border-top: 1px solid var(--line);
+      }
+      textarea {
+        flex: 1;
+        min-height: 60px;
+        max-height: 160px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        color: inherit;
+        font: inherit;
+        padding: 8px 10px;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        justify-content: flex-end;
+      }
+      .empty {
+        color: var(--muted);
+      }
+      /* ── 右侧面板 ── */
+      #panel {
+        padding: 14px;
+      }
+      #panel h1 {
+        font-size: 14px;
+        margin: 0 0 4px;
+      }
+      #panel .hint {
+        margin: 0 0 12px;
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      #panel .bar {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        padding: 9px 11px;
+        margin-bottom: 8px;
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 12.5px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        white-space: pre-wrap;
+      }
+      .warn {
+        color: var(--warn);
+        font-size: 11.5px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 聊天主区（slot=chat.main） -->
+    <div id="chat" class="hide">
+      <div class="chat-head">
+        <strong>HelloDemo 联动</strong>
+        <span id="where">示例：聊天页 ↔ 右侧面板</span>
+        <button id="openPanel" class="primary">查看配置数据</button>
+        <button
+          id="tryTool"
+          title="示例工具 linked_demo_repo：先在 设置 → 角色 启用「仓库查询助手」，或使用允许全部工具的角色"
+        >
+          调用示例工具
+        </button>
+      </div>
+      <div id="messages"></div>
+      <div class="composer">
+        <textarea id="text" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+        <div class="buttons">
+          <button class="primary" id="send">发送</button>
+          <button id="stop">停止</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧面板（slot=panel.right）：展示设置页保存的同一份数据 -->
+    <div id="panel" class="hide">
+      <h1>配置数据</h1>
+      <p class="hint">
+        数据来自 设置 → 联动配置（storage 的 cards）。聊天页点「查看配置数据」会打开这个面板。
+      </p>
+      <div class="bar">
+        <button id="refresh">刷新</button>
+        <span id="count" class="hint"></span>
+        <button id="closePanel" style="margin-left: auto">关闭面板</button>
+      </div>
+      <div id="cards"></div>
+    </div>
+
+    <script>
+      // ── 桥 ──
+      const params = new URLSearchParams(location.search)
+      const instanceId = params.get('instanceId') || ''
+      const slot = params.get('slot') || 'chat.main'
+      const pending = new Map()
+      let seq = 0
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+
+      function request(method, payload = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params: payload })
+        })
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme =
+          theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme || 'light'
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (
+          !message ||
+          message.source !== 'deep9999-host' ||
+          message.apiVersion !== 1 ||
+          message.instanceId !== instanceId
+        ) {
+          return
+        }
+        if (message.type === 'init') {
+          applyTheme(message.payload?.theme)
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+
+      post({ type: 'ready' })
+
+      // ── 右侧面板 ──
+      if (slot === 'panel.right') {
+        document.getElementById('panel').classList.remove('hide')
+        const list = document.getElementById('cards')
+        async function loadCards() {
+          try {
+            const cards = (await request('storage.get', { key: 'cards' })) || []
+            list.textContent = ''
+            document.getElementById('count').textContent = `${cards.length} 条`
+            if (!cards.length) {
+              const empty = document.createElement('p')
+              empty.className = 'warn'
+              empty.textContent = '还没有数据，去 设置 → 联动配置 添加几条。'
+              list.appendChild(empty)
+              return
+            }
+            for (const card of cards) {
+              const box = document.createElement('div')
+              box.className = 'card'
+              const title = document.createElement('h2')
+              title.textContent = card.title || '（未命名）'
+              const body = document.createElement('p')
+              body.textContent = card.content || ''
+              box.appendChild(title)
+              box.appendChild(body)
+              list.appendChild(box)
+            }
+          } catch (error) {
+            list.textContent = '读取失败：' + error.message
+          }
+        }
+        document.getElementById('refresh').onclick = loadCards
+        document.getElementById('closePanel').onclick = () =>
+          request('ui.closePanel').catch((error) => alert(error.message))
+        loadCards()
+        request('context.get').then((context) => applyTheme(context?.theme)).catch(() => {})
+      }
+
+      // ── 聊天主区 ──
+      if (slot === 'chat.main') {
+        document.getElementById('chat').classList.remove('hide')
+        const box = document.getElementById('messages')
+        const input = document.getElementById('text')
+        const sendButton = document.getElementById('send')
+        const stopButton = document.getElementById('stop')
+        let streaming = false
+
+        function render(context) {
+          if (!context) return
+          applyTheme(context.theme)
+          streaming = Boolean(context.streaming)
+          sendButton.disabled = streaming
+          stopButton.disabled = !streaming
+          document.getElementById('where').textContent = context.project
+            ? `项目：${context.project.name} · ${context.streaming ? '生成中' : '空闲'}`
+            : '未打开项目'
+          const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60
+          box.textContent = ''
+          const messages = context.messages || []
+          if (!messages.length) {
+            const empty = document.createElement('div')
+            empty.className = 'empty'
+            empty.textContent = '还没有消息。先在 设置 → 联动配置 里填几条数据，再点右上角查看。'
+            box.appendChild(empty)
+            return
+          }
+          for (const message of messages.slice(-30)) {
+            const item = document.createElement('div')
+            item.className = 'msg' + (message.role === 'user' ? ' user' : '')
+            const meta = document.createElement('span')
+            meta.className = 'meta'
+            meta.textContent = message.role === 'user' ? '你' : 'AI'
+            const body = document.createElement('span')
+            body.textContent = message.content || message.error || '（无内容）'
+            item.appendChild(meta)
+            item.appendChild(body)
+            box.appendChild(item)
+          }
+          if (nearBottom) {
+            box.scrollTop = box.scrollHeight
+          }
+        }
+
+        window.addEventListener('message', (event) => {
+          if (event.source !== parent) return
+          const message = event.data
+          if (
+            message?.source === 'deep9999-host' &&
+            message.instanceId === instanceId &&
+            (message.type === 'init' || message.type === 'context.changed')
+          ) {
+            render(message.payload)
+          }
+        })
+
+        async function send() {
+          const text = input.value.trim()
+          if (!text || streaming) return
+          input.value = ''
+          try {
+            const outcome = await request('chat.send', { text })
+            if (!outcome?.accepted) input.value = text
+          } catch (error) {
+            input.value = text
+            alert(error.message)
+          }
+        }
+
+        sendButton.onclick = send
+        stopButton.onclick = () => request('chat.stop').catch((error) => alert(error.message))
+        input.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' && !event.shiftKey) {
+            event.preventDefault()
+            send()
+          }
+        })
+        document.getElementById('openPanel').onclick = () => {
+          request('ui.openPanel', { pluginId: 'hellodemo-linked' }).catch((error) =>
+            alert(error.message)
+          )
+        }
+        document.getElementById('tryTool').onclick = async () => {
+          try {
+            const outcome = await request('chat.send', {
+              text:
+                '请调用插件工具 linked_demo_repo 查询 facebook/react，' +
+                '再用 3 条要点总结简介、Star 数和主要语言。' +
+                '如果当前角色不允许调用，请直接说明。'
+            })
+            if (!outcome?.accepted) {
+              alert('消息未发送成功。')
+            }
+          } catch (error) {
+            alert(error.message)
+          }
+        }
+        request('context.get').then(render).catch((error) => {
+          box.textContent = '读取上下文失败：' + error.message
+        })
+      }
+
+      isDark.addEventListener('change', () => {
+        request('context.get')
+          .then((context) => applyTheme(context?.theme))
+          .catch(() => {})
+      })
+    </script>
+  </body>
+</html>

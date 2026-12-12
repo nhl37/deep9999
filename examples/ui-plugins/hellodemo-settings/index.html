@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 设置示例</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --line: #e5e7eb;
+        --bg: #fff;
+        --fg: #1b1f24;
+      }
+      html[data-theme='dark'] {
+        background: #16181d;
+        color: #e6e8eb;
+      }
+      body {
+        margin: 0;
+        padding: 16px;
+        font: 12.5px/1.7 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      code {
+        background: rgba(127, 127, 127, 0.16);
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      button {
+        margin-top: 12px;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h3>右侧面板（入口页）</h3>
+    <p>
+      这个示例插件的主作用是设置标签：选中它作为主聊天后，设置画面会出现
+      「提示词（示例）」标签，内容由 <code>settings.html</code> 渲染。
+    </p>
+    <p>
+      设置页可用的方法只有两个：<code>context.get</code> 与
+      <code>prompts.list</code>（需要 <code>prompts.read</code> 权限）。
+    </p>
+    <button id="closePanel" title="关闭后从右侧标签栏隐藏，可再次打开">关闭面板</button>
+    <script>
+      // 入口页也要完成桥握手，否则宿主会一直显示加载中。
+      const instanceId = new URLSearchParams(location.search).get('instanceId') || ''
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+      const pending = new Map()
+      let seq = 0
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+      function request(method, params = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params })
+        })
+      }
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (!message || message.source !== 'deep9999-host' || message.instanceId !== instanceId) {
+          return
+        }
+        if (message.type === 'init') {
+          const theme = message.payload?.theme
+          document.documentElement.dataset.theme =
+            theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+      post({ type: 'ready' })
+      document.getElementById('closePanel').onclick = () =>
+        request('ui.closePanel').catch((error) => alert(error.message))
+    </script>
+  </body>
+</html>

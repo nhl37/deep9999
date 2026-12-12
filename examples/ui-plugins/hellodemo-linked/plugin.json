@@ -1,0 +1,56 @@
+{
+  "id": "hellodemo-linked",
+  "name": "HelloDemo 联动",
+  "version": "1.1.1",
+  "description": "示例：设置页配置数据与角色，聊天页打开右侧面板查看同一份数据；自带一个可调用的 HTTP 工具。",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "slots": ["chat.main", "panel.right"],
+  "panelTitle": "HelloDemo 联动数据",
+  "permissions": ["chat.send", "ui.control"],
+  "settings": [
+    {
+      "id": "linked",
+      "title": "联动配置（示例）",
+      "entry": "settings.html"
+    }
+  ],
+  "roles": [
+    {
+      "id": "repo-helper",
+      "name": "仓库查询助手",
+      "description": "示例：使用插件自带的 linked_demo_repo 查询 GitHub 仓库",
+      "prompt": "你是仓库信息助手。用户给出仓库时，调用 linked_demo_repo 查询 owner/repo，再用 2–3 条要点总结简介、Star 数和主要语言；查询失败就说明原因。",
+      "promptEn": "You are a repository helper. When the user names a repository, call linked_demo_repo with owner/repo, then summarize the description, stars, and primary language in 2-3 bullets. Explain failures.",
+      "tools": ["linked_demo_repo"],
+      "editable": false
+    }
+  ],
+  "tools": [
+    {
+      "name": "linked_demo_repo",
+      "description": "查询 GitHub 仓库的简介、Star 数和主要语言；例如 owner=facebook，repo=react",
+      "method": "GET",
+      "url": "https://api.github.com/repos/{owner}/{repo}",
+      "headers": {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "deep9999-hellodemo"
+      },
+      "timeoutSec": 20,
+      "parameters": [
+        {
+          "name": "owner",
+          "type": "string",
+          "description": "仓库所有者，例如 facebook",
+          "required": true
+        },
+        {
+          "name": "repo",
+          "type": "string",
+          "description": "仓库名，例如 react",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

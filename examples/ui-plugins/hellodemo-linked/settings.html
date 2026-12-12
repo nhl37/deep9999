@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 联动配置</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: transparent;
+        --fg: #1b1f24;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --soft: #f6f8fa;
+        --accent: #2563eb;
+        --danger: #b42318;
+      }
+      html[data-theme='dark'] {
+        --fg: #e6e8eb;
+        --muted: #9aa4b2;
+        --line: #2a2f37;
+        --soft: #1d2127;
+        --accent: #6ea8fe;
+        --danger: #f97066;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 4px 2px 24px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.65 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      h2 {
+        font-size: 13px;
+        margin: 18px 0 6px;
+      }
+      h2:first-of-type {
+        margin-top: 8px;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-bottom: 8px;
+      }
+      .row > input {
+        flex: 1;
+        min-width: 0;
+      }
+      input,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--soft);
+        color: inherit;
+        font: inherit;
+        padding: 6px 9px;
+        outline: none;
+      }
+      input:focus,
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      textarea {
+        min-height: 52px;
+        resize: vertical;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 7px;
+        padding: 5px 11px;
+        font: inherit;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button.danger {
+        color: var(--danger);
+        border-color: transparent;
+        padding: 3px 6px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .card,
+      .role {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 9px 11px;
+        margin-bottom: 8px;
+        background: var(--soft);
+      }
+      .card .head,
+      .role .head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+      }
+      .card .head input {
+        flex: 1;
+      }
+      .role .head strong {
+        flex: 1;
+        font-size: 12.5px;
+      }
+      .role p {
+        margin: 0 0 4px;
+        color: var(--muted);
+        font-size: 11.5px;
+        white-space: pre-wrap;
+      }
+      .badge {
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 0 4px;
+        color: var(--muted);
+        font-size: 10.5px;
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .toast {
+        position: fixed;
+        right: 14px;
+        bottom: 14px;
+        background: var(--soft);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 6px 10px;
+        font-size: 11.5px;
+        opacity: 0;
+        transition: opacity 0.15s ease;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>数据卡片</h2>
+    <p class="muted">
+      保存后写入插件自己的 storage（key = cards）。聊天页点「查看配置数据」打开右侧面板即可看到同一份数据。
+    </p>
+    <div id="cards"></div>
+    <div class="row">
+      <button id="addCard">+ 添加一条</button>
+      <button class="primary" id="saveCards">保存数据</button>
+    </div>
+
+    <h2>角色</h2>
+    <p class="muted">
+      通过 roles.add 动态添加。角色会出现在宿主的 设置 → 角色，默认不勾选，需要手动启用后才会参与对话。
+      （plugin.json 里声明的角色只能查看，不能在这里删除。）
+    </p>
+    <div id="roles"></div>
+    <div class="form-grid">
+      <input id="roleName" placeholder="角色名，例如：数据讲解员" />
+      <input id="roleTools" placeholder="工具，逗号分隔，留空=不调用工具" />
+    </div>
+    <textarea id="rolePrompt" placeholder="角色提示词：这个角色怎么工作、输出什么"></textarea>
+    <div class="row" style="margin-top: 8px">
+      <button class="primary" id="addRole">+ 添加角色</button>
+      <button id="reloadRoles">刷新角色列表</button>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const params = new URLSearchParams(location.search)
+      const instanceId = params.get('instanceId') || ''
+      const pending = new Map()
+      let seq = 0
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+
+      function request(method, payload = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params: payload })
+        })
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme =
+          theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme || 'light'
+      }
+
+      function toast(text) {
+        const box = document.getElementById('toast')
+        box.textContent = text
+        box.classList.add('show')
+        clearTimeout(toast.timer)
+        toast.timer = setTimeout(() => box.classList.remove('show'), 1600)
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (
+          !message ||
+          message.source !== 'deep9999-host' ||
+          message.apiVersion !== 1 ||
+          message.instanceId !== instanceId
+        ) {
+          return
+        }
+        if (message.type === 'init') {
+          applyTheme(message.payload?.theme)
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+
+      post({ type: 'ready' })
+      request('context.get')
+        .then((context) => applyTheme(context?.theme))
+        .catch(() => {})
+
+      // ── 数据卡片（storage: cards = [{ id, title, content }]）──
+      const cardsBox = document.getElementById('cards')
+      let cards = []
+
+      function renderCards() {
+        cardsBox.textContent = ''
+        if (!cards.length) {
+          const empty = document.createElement('p')
+          empty.className = 'muted'
+          empty.textContent = '暂无数据，点下面「添加一条」。'
+          cardsBox.appendChild(empty)
+          return
+        }
+        cards.forEach((card, index) => {
+          const box = document.createElement('div')
+          box.className = 'card'
+          const head = document.createElement('div')
+          head.className = 'head'
+          const title = document.createElement('input')
+          title.value = card.title
+          title.placeholder = '标题'
+          title.oninput = () => {
+            cards[index].title = title.value
+          }
+          const remove = document.createElement('button')
+          remove.className = 'danger'
+          remove.textContent = '删除'
+          remove.onclick = () => {
+            cards.splice(index, 1)
+            renderCards()
+          }
+          head.appendChild(title)
+          head.appendChild(remove)
+          const content = document.createElement('textarea')
+          content.value = card.content
+          content.placeholder = '内容（面板里会原样展示）'
+          content.oninput = () => {
+            cards[index].content = content.value
+          }
+          box.appendChild(head)
+          box.appendChild(content)
+          cardsBox.appendChild(box)
+        })
+      }
+
+      document.getElementById('addCard').onclick = () => {
+        cards.push({ id: 'c' + Date.now().toString(36), title: '', content: '' })
+        renderCards()
+      }
+
+      document.getElementById('saveCards').onclick = async () => {
+        try {
+          const clean = cards
+            .map((card) => ({
+              id: card.id,
+              title: String(card.title || '').trim(),
+              content: String(card.content || '').trim()
+            }))
+            .filter((card) => card.title || card.content)
+          await request('storage.set', { key: 'cards', value: clean })
+          cards = clean
+          renderCards()
+          toast('已保存 ' + clean.length + ' 条数据')
+        } catch (error) {
+          toast('保存失败：' + error.message)
+        }
+      }
+
+      request('storage.get', { key: 'cards' })
+        .then((value) => {
+          cards = Array.isArray(value) ? value : []
+          renderCards()
+        })
+        .catch(() => renderCards())
+
+      // ── 角色（roles.list / roles.add / roles.remove）──
+      const rolesBox = document.getElementById('roles')
+
+      function renderRoles(roles) {
+        rolesBox.textContent = ''
+        if (!roles.length) {
+          const empty = document.createElement('p')
+          empty.className = 'muted'
+          empty.textContent = '这个插件还没有角色。'
+          rolesBox.appendChild(empty)
+          return
+        }
+        for (const role of roles) {
+          const box = document.createElement('div')
+          box.className = 'role'
+          const head = document.createElement('div')
+          head.className = 'head'
+          const name = document.createElement('strong')
+          name.textContent = role.name
+          const badge = document.createElement('span')
+          badge.className = 'badge'
+          badge.textContent = role.dynamic ? '设置页添加' : 'plugin.json'
+          head.appendChild(name)
+          head.appendChild(badge)
+          if (role.dynamic) {
+            const remove = document.createElement('button')
+            remove.className = 'danger'
+            remove.textContent = '删除'
+            remove.onclick = async () => {
+              try {
+                await request('roles.remove', { id: role.id })
+                toast('已删除角色：' + role.name)
+                loadRoles()
+              } catch (error) {
+                toast('删除失败：' + error.message)
+              }
+            }
+            head.appendChild(remove)
+          }
+          const desc = document.createElement('p')
+          desc.textContent = role.description || '（未填写说明）'
+          const tools = document.createElement('p')
+          tools.textContent =
+            '工具：' + (role.tools?.length ? role.tools.join('、') : '无（不可调用工具）')
+          box.appendChild(head)
+          box.appendChild(desc)
+          box.appendChild(tools)
+          rolesBox.appendChild(box)
+        }
+      }
+
+      async function loadRoles() {
+        try {
+          renderRoles(await request('roles.list'))
+        } catch (error) {
+          rolesBox.textContent = '读取失败：' + error.message
+        }
+      }
+
+      document.getElementById('reloadRoles').onclick = loadRoles
+
+      document.getElementById('addRole').onclick = async () => {
+        const nameInput = document.getElementById('roleName')
+        const toolsInput = document.getElementById('roleTools')
+        const promptInput = document.getElementById('rolePrompt')
+        const name = nameInput.value.trim()
+        const prompt = promptInput.value.trim()
+        if (!name || !prompt) {
+          toast('角色名和提示词都必填')
+          return
+        }
+        const tools = toolsInput.value
+          .split(/[,，\s]+/)
+          .map((item) => item.trim())
+          .filter(Boolean)
+        try {
+          const role = await request('roles.add', {
+            role: {
+              name,
+              prompt,
+              description: '由 HelloDemo 联动示例添加',
+              ...(tools.length ? { tools } : {})
+            }
+          })
+          nameInput.value = ''
+          toolsInput.value = ''
+          promptInput.value = ''
+          toast('已添加角色：' + role.name + '（去 设置 → 角色 勾选启用）')
+          loadRoles()
+        } catch (error) {
+          toast('添加失败：' + error.message)
+        }
+      }
+
+      loadRoles()
+      isDark.addEventListener('change', () => {
+        request('context.get')
+          .then((context) => applyTheme(context?.theme))
+          .catch(() => {})
+      })
+    </script>
+  </body>
+</html>

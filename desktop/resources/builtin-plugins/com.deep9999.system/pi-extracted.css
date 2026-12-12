@@ -1,0 +1,1542 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.12s,
+    border-color 0.12s,
+    box-shadow 0.12s,
+    transform 0.12s;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: var(--border);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-elev);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.btn.danger {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn.danger:hover:not(:disabled) {
+  background: var(--danger-bg-hover);
+}
+
+.btn.success {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: var(--bg-elev);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--ok) 30%, transparent);
+}
+
+.btn.success:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--ok) 86%, white);
+  border-color: color-mix(in srgb, var(--ok) 86%, white);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn.ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.btn.ghost.danger {
+  color: var(--danger);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.icon-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.icon-btn.contact-btn {
+  color: var(--contact-accent);
+  background: var(--contact-accent-soft);
+}
+
+.icon-btn.contact-btn:hover {
+  background: var(--contact-accent-soft);
+  color: var(--contact-accent);
+  filter: brightness(1.12);
+}
+
+.icon-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.icon-btn.danger-hover:hover {
+  color: var(--danger);
+}
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.pi-doc-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ai-config-help .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+.active-answer-banner .btn {
+  flex-shrink: 0;
+}
+
+.diff-nav .icon-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+  background: transparent;
+}
+
+.ollama-controls .icon-btn {
+  height: 30px;
+  margin-bottom: 1px;
+}
+
+.test-plan-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.project-info-pane {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg);
+}
+
+.project-info-pane .project-info-scroll {
+  overflow: auto;
+}
+
+.project-info-pane .project-info-stats {
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+  padding: 12px;
+}
+
+.project-info-pane .project-info-stat {
+  gap: 4px;
+  padding: 8px 10px;
+}
+
+.project-info-pane .project-info-stat strong {
+  font-size: 14px;
+}
+
+.project-info-pane .project-info-stat .model-name {
+  font-size: 12px;
+}
+
+.project-info-pane .project-info-filters {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.project-info-pane .project-info-filters input {
+  margin-top: 0;
+}
+
+.project-info-pane .project-info-refresh {
+  justify-self: start;
+  align-self: end;
+}
+
+.project-info-pane .project-info-notice,
+.project-info-pane .project-info-error,
+.project-info-pane .project-info-meta {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.project-info-pane .project-info-preview {
+  flex: none;
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.project-info-pane .modal-foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.project-info-pane .project-info-tip {
+  flex: 1 1 100%;
+}
+
+.tab-badge {
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--pi-changed-bg);
+  color: var(--pi-changed-text);
+  font-size: 9.5px;
+  line-height: 15px;
+  text-align: center;
+}
+
+.pi-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.pi-head {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.pi-head-meta {
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-changed-text {
+  color: var(--pi-changed-text);
+  font-style: normal;
+}
+
+.pi-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pi-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 6px;
+  color: var(--muted);
+  background: var(--bg-elev);
+}
+
+.pi-search input {
+  width: 116px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 11.5px;
+  outline: none;
+  padding: 2px 0;
+}
+
+.pi-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.pi-tree {
+  width: 224px;
+  flex-shrink: 0;
+  min-width: 0;
+  overflow: auto;
+  padding: 6px 0;
+  border-right: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.pi-empty {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.pi-node {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 3px 8px 3px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font-size: 11.5px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pi-node:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pi-node.active {
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+.pi-node.changed {
+  background: var(--pi-changed-bg);
+  color: var(--pi-changed-text);
+}
+
+.pi-node.changed .pi-name {
+  font-weight: 600;
+}
+
+.pi-node .pi-dir,
+.pi-node .pi-file {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.pi-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.pi-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.pi-dot.changed {
+  background: #f0b429;
+}
+
+/* 左侧树顶部的关联项目改动：橙色区分当前项目自己的改动（黄点）。 */
+.pi-foreign-tree {
+  padding: 2px 0 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+}
+
+.pi-foreign-tree-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 3px;
+}
+
+.pi-foreign-badge {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+  font-size: 9.5px;
+  line-height: 15px;
+}
+
+.pi-foreign-group-name {
+  padding: 2px 8px 1px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-node.foreign {
+  padding-left: 16px;
+  color: var(--warn);
+}
+
+.pi-node.foreign .pi-file {
+  color: var(--warn);
+}
+
+.pi-node.foreign:hover {
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+}
+
+.pi-dot.foreign {
+  background: var(--warn);
+}
+
+.pi-detail {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px 16px;
+}
+
+.pi-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pi-section-stack[hidden] {
+  display: none;
+}
+
+.pi-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 7px;
+}
+
+.pi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--bg-elev);
+  font-size: 10.5px;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.pi-card strong {
+  color: var(--text-strong);
+  font-size: 13px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pi-card.cost strong {
+  color: var(--ok);
+}
+
+.pi-card .model-name {
+  font-size: 11.5px;
+}
+
+.pi-block {
+  margin-top: 12px;
+}
+
+.pi-block-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.pi-block-title.as-button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.pi-block-title.small {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.pi-muted {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.pi-muted.small {
+  font-size: 10.5px;
+}
+
+.pi-note {
+  padding: 7px 9px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-elev);
+  border-radius: 0 5px 5px 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.pi-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pi-foreign {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.pi-foreign-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-elev);
+  border-radius: 0 5px 5px 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+
+.pi-foreign-icon {
+  flex: none;
+  color: var(--muted);
+}
+
+.pi-foreign-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 切到关联项目的按钮：用提醒色和普通工具按钮区分，深浅主题都清晰。 */
+.pi-foreign-row .pi-foreign-switch {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--warn);
+  border-color: var(--warn);
+}
+
+.pi-foreign-row .pi-foreign-switch:hover:not(:disabled) {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.pi-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.pi-chip.changed {
+  border-color: var(--pi-changed-line);
+  color: var(--pi-changed-text);
+  background: var(--pi-changed-bg);
+}
+
+.pi-business {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.pi-business.chain ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.pi-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 7px;
+  align-items: end;
+}
+
+.pi-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.pi-filters input {
+  padding: 4px 6px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  border-radius: 5px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 11px;
+  font-family: inherit;
+}
+
+.pi-filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.pi-filter-group-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.pi-refresh {
+  justify-self: start;
+  align-self: end;
+  margin-top: 10px;
+}
+
+.pi-error {
+  margin-top: 10px;
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  font-size: 11.5px;
+}
+
+.pi-foot {
+  margin-top: 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+.pi-path {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-bottom: 3px;
+}
+
+.pi-insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pi-insight-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-strong);
+}
+
+.pi-insight-title strong {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-tag {
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 9.5px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pi-tag.changed {
+  background: var(--pi-changed-bg);
+  color: var(--pi-changed-text);
+}
+
+.pi-path-line {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-symbols {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  max-height: 440px;
+  overflow: auto;
+  padding-right: 2px;
+}
+
+.pi-symbol {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font-size: 11.5px;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pi-symbol:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.pi-symbol.changed {
+  background: var(--pi-changed-bg);
+  color: var(--pi-changed-text);
+}
+
+.pi-symbol.open {
+  background: var(--accent-soft);
+  color: var(--text-strong);
+}
+
+.pi-symbol-chain {
+  margin: 2px 0 7px 14px;
+  padding: 6px 8px 4px 9px;
+  border-left: 2px solid var(--accent-border, var(--border));
+  border-radius: 0 5px 5px 0;
+  background: var(--bg-soft);
+  font-size: 11px;
+}
+
+.pi-kind {
+  min-width: 52px;
+  font-size: 9px;
+  text-transform: uppercase;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.pi-kind.kind-class {
+  color: var(--text);
+}
+
+.pi-kind.kind-section {
+  color: var(--muted);
+}
+
+.pi-symbol-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-symbol-line {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.pi-symbol-children {
+  padding: 1px 0 3px 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.pi-symbol-child {
+  display: flex;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-history {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 320px;
+  overflow: auto;
+}
+
+.pi-history-item {
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--bg-elev);
+  border-left: 2px solid rgba(255, 255, 255, 0.12);
+  /* 整张卡片是一个入口：点它打开这条修改的归档日志，所以给指针与 hover 反馈 */
+  cursor: pointer;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pi-history-item:hover {
+  background: var(--bg-hover);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+.pi-history-main:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.pi-history-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: 4px;
+  color: var(--accent);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.pi-history-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.pi-history-question {
+  font-size: 11.5px;
+  color: var(--text-strong);
+  line-height: 1.5;
+  margin-bottom: 3px;
+}
+
+.pi-history-answer {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.55;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pi-history-item.focused {
+  border-left-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.pi-history-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pi-history-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pi-history-main .pi-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.pi-history-main .pi-tag.changed {
+  background: none;
+  border: 0;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.pi-history-main .pi-tag-more {
+  flex-shrink: 0;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 15px;
+}
+
+.pi-history-locate {
+  flex-shrink: 0;
+  /* 版本定位是单击直达左侧版本卡的唯一入口，做成有边框的小按钮而不是一个淡图标。 */
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--accent);
+  background: var(--bg-hover);
+}
+
+.pi-history-locate:not(:disabled):hover {
+  border-color: var(--accent);
+  background: var(--bg-active, var(--bg-hover));
+}
+
+.pi-history-locate:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pi-history-meta {
+  margin-left: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.pi-history-body {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.pi-history-label {
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.pi-history-answer.wrap {
+  display: block;
+  -webkit-line-clamp: unset;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pi-history-answer.wrap.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pi-history-more {
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.pi-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  min-width: 0;
+}
+
+.pi-history-actions .pi-muted {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pi-block-title.first {
+  margin-top: 0;
+}
+
+.pi-head-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  border-radius: 6px;
+  background: var(--bg-elev);
+  color: var(--muted);
+  font-size: 11px;
+  font-family: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.pi-head-btn.active {
+  color: var(--text-strong);
+  border-color: var(--accent);
+}
+
+.pi-view-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.pi-history-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pi-history-tools .pi-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.pi-history-all .pi-history {
+  max-height: none;
+}
+
+.pi-history-anchor {
+  scroll-margin-top: 6px;
+  border-radius: 8px;
+  transition: box-shadow 0.2s ease;
+}
+
+.pi-history-anchor.flash {
+  box-shadow: 0 0 0 1px var(--accent-border), 0 0 18px var(--accent-glow);
+}
+
+.pi-history-scroll {
+  /* 「功能修改记录」现在是总览下方的区块，滚动交给外层 .pi-detail，不再嵌一条 */
+  max-height: none;
+  min-height: 120px;
+}
+
+.pi-history-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 10.5px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pi-history-file:hover {
+  color: var(--text-strong);
+  text-decoration: underline;
+}
+
+.pi-history-file.changed {
+  color: var(--pi-changed-text);
+}
+
+.pi-history-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 4px;
+}
+
+.pi-history-files .pi-history-file {
+  margin-top: 0;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: 5px;
+  background: var(--bg-elev);
+  color: var(--text-soft);
+}
+
+.pi-history-files-label {
+  align-self: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.pi-history-qa + .pi-history-qa,
+.pi-history-sep {
+  margin-top: 6px;
+}
+
+.pi-history-sep {
+  border-top: 1px dashed var(--border-soft);
+}
+
+.pi-source {
+  margin-top: 12px;
+}
+
+.pi-source > summary {
+  list-style: none;
+  cursor: pointer;
+  margin-bottom: 6px;
+}
+
+.pi-source > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pi-source-copy {
+  margin-left: auto;
+}
+
+.pi-source-body {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--bg-elev);
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.pi-graph svg {
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  background: var(--bg-elev);
+  border-radius: 7px;
+}
+
+/* 关系图占位框：与成图同一个高度公式（660×380 等比、最高 300px），
+   加载中/失败/无关系时也占住这块位置，切文件时高度不跳。 */
+.pi-graph-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 660 / 380;
+  max-height: 300px;
+  border-radius: 7px;
+  background: var(--bg-elev);
+  text-align: center;
+}
+
+.pi-graph-placeholder {
+  max-width: 78%;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.pi-graph .pi-edge {
+  stroke-width: 1;
+}
+
+.pi-graph [id$="-arrow-out"] path {
+  fill: var(--muted);
+}
+
+.pi-graph [id$="-arrow-in"] path {
+  fill: var(--ok);
+}
+
+.pi-graph .pi-edge.out {
+  stroke: var(--muted);
+  opacity: 0.55;
+}
+
+.pi-graph .pi-edge.in {
+  stroke: var(--ok);
+  opacity: 0.7;
+}
+
+.pi-graph .pi-node-g circle {
+  fill: var(--bg-elev);
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  cursor: pointer;
+}
+
+.pi-graph .pi-node-g.center circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+  cursor: default;
+}
+
+.pi-graph .pi-node-g text {
+  fill: var(--text);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.pi-graph .pi-node-g.center text {
+  fill: var(--text-strong);
+  font-size: 11px;
+  cursor: default;
+}
+
+.pi-graph-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.pi-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pi-legend::before {
+  content: '';
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--muted);
+}
+
+.pi-legend.in::before {
+  background: var(--ok);
+}
+
+.pi-graph-canvas {
+  position: relative;
+  display: block;
+  border-radius: 7px;
+  outline: none;
+  cursor: zoom-in;
+}
+
+.pi-graph-canvas:hover,
+.pi-graph-canvas:focus-visible {
+  box-shadow: 0 0 0 1px var(--accent-border);
+}
+
+.pi-graph-zoom-hint {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-soft);
+  color: var(--muted);
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.pi-graph-canvas:hover .pi-graph-zoom-hint {
+  color: var(--text-strong);
+  border-color: var(--accent-border);
+}
+
+.pi-graph-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(4, 6, 10, 0.66);
+  backdrop-filter: blur(2px);
+}
+
+.pi-graph-zoom {
+  display: flex;
+  flex-direction: column;
+  width: min(1280px, 96vw);
+  max-height: 92vh;
+  padding: 10px 12px 8px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+}
+
+.pi-graph-zoom-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 12px;
+}
+
+.pi-graph-zoom-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pi-graph-zoom-head strong svg {
+  color: var(--accent);
+}
+
+.pi-graph-zoom-head .icon-btn {
+  margin-left: auto;
+}
+
+.pi-graph-zoom-body {
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0;
+}
+
+.pi-graph .pi-graph-zoom-body svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(92vh - 140px);
+}
+
+.pi-graph-zoom-body .pi-node-g circle {
+  stroke-width: 1.8;
+}
+
+.pi-graph-zoom-body .pi-node-g text {
+  font-size: 14px;
+}
+
+.pi-graph-zoom-body .pi-node-g.center text {
+  font-size: 15px;
+}
+
+/* 放大层兜底：不依赖外层 .pi-graph 包裹，缺了包裹也照样画出连线与箭头。 */
+.pi-graph-zoom-body svg {
+  width: 100%;
+  height: auto;
+  max-height: calc(92vh - 140px);
+  background: var(--bg-elev);
+  border-radius: 7px;
+}
+
+.pi-graph-zoom-body .pi-edge {
+  stroke-width: 1;
+}
+
+.pi-graph-zoom-body .pi-edge.out {
+  stroke: var(--muted);
+  opacity: 0.55;
+}
+
+.pi-graph-zoom-body .pi-edge.in {
+  stroke: var(--ok);
+  opacity: 0.7;
+}
+
+.pi-graph-zoom-body [id$="-arrow-out"] path {
+  fill: var(--muted);
+}
+
+.pi-graph-zoom-body [id$="-arrow-in"] path {
+  fill: var(--ok);
+}
+
+.pi-graph-zoom-body .pi-node-g circle {
+  fill: var(--bg-elev);
+  stroke: var(--muted);
+  stroke-width: 1.8;
+  cursor: pointer;
+}
+
+.pi-graph-zoom-body .pi-node-g.center circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+  cursor: default;
+}
+
+.pi-graph-zoom-body .pi-node-g text {
+  fill: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.pi-graph-zoom-body .pi-node-g.center text {
+  fill: var(--text-strong);
+  font-size: 15px;
+  cursor: default;
+}
+
+.pi-graph-zoom-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.pi-chain-meta {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 5px;
+}
+
+.pi-chain-branch {
+  display: flex;
+  flex-direction: column;
+}
+
+.pi-chain-node {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 11px;
+  padding: 1px 0;
+  overflow: hidden;
+}
+
+.pi-chain-node strong {
+  color: var(--text-strong);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pi-chain-arrow {
+  color: var(--muted);
+}
+
+.pi-dim {
+  color: var(--muted);
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg-elev);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.btn.primary:hover:not(:disabled) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.icon-btn.collected {
+  color: #e0b341;
+}
+
+.plugin-chat-toolbar .btn {
+  height: 26px;
+  font-size: 11px;
+}

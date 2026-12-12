@@ -1,0 +1,18 @@
+{
+  "id": "hellodemo-settings",
+  "name": "HelloDemo 设置页",
+  "version": "1.0.1",
+  "description": "示例：插件自带设置标签，通过 prompts.read 读取提示词库；面板可调用 ui.closePanel 关闭自身。",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "slots": ["panel.right"],
+  "panelTitle": "HelloDemo 设置示例",
+  "permissions": ["prompts.read", "ui.control"],
+  "settings": [
+    {
+      "id": "prompts",
+      "title": "提示词（示例）",
+      "entry": "settings.html"
+    }
+  ]
+}

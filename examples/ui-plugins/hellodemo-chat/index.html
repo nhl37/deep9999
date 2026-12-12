@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 聊天界面</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1f24;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --soft: #f6f8fa;
+        --accent: #2563eb;
+        --user: #eef4ff;
+      }
+      html[data-theme='dark'] {
+        --bg: #16181d;
+        --fg: #e6e8eb;
+        --muted: #9aa4b2;
+        --line: #2a2f37;
+        --soft: #1d2127;
+        --accent: #6ea8fe;
+        --user: #1c2634;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--bg);
+        color: var(--fg);
+        font: 13px/1.65 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--line);
+      }
+      header strong {
+        font-size: 13px;
+      }
+      header span {
+        color: var(--muted);
+        font-size: 11.5px;
+      }
+      #messages {
+        flex: 1;
+        overflow: auto;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .msg {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 11px;
+        max-width: 900px;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+      .msg.user {
+        align-self: flex-end;
+        background: var(--user);
+      }
+      .msg .meta {
+        display: block;
+        margin-bottom: 3px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .composer {
+        display: flex;
+        gap: 8px;
+        padding: 10px 16px 14px;
+        border-top: 1px solid var(--line);
+      }
+      textarea {
+        flex: 1;
+        min-height: 60px;
+        max-height: 160px;
+        resize: vertical;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--soft);
+        color: inherit;
+        font: inherit;
+        padding: 8px 10px;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: var(--accent);
+      }
+      .buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        justify-content: flex-end;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 7px;
+        padding: 6px 12px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .empty {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>HelloDemo 聊天界面</strong>
+      <span id="where">示例：chat.main 接管主聊天区</span>
+    </header>
+    <div id="messages"></div>
+    <div class="composer">
+      <textarea id="text" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
+      <div class="buttons">
+        <button class="primary" id="send">发送</button>
+        <button id="stop">停止</button>
+      </div>
+    </div>
+
+    <script>
+      const instanceId = new URLSearchParams(location.search).get('instanceId') || ''
+      const pending = new Map()
+      let seq = 0
+      let streaming = false
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+      const box = document.getElementById('messages')
+      const input = document.getElementById('text')
+      const sendButton = document.getElementById('send')
+      const stopButton = document.getElementById('stop')
+
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+
+      function request(method, params = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params })
+        })
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.dataset.theme =
+          theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme || 'light'
+      }
+
+      function render(context) {
+        if (!context) return
+        applyTheme(context.theme)
+        streaming = Boolean(context.streaming)
+        sendButton.disabled = streaming
+        stopButton.disabled = !streaming
+        document.getElementById('where').textContent = context.project
+          ? `项目：${context.project.name} · ${context.streaming ? '生成中' : '空闲'}`
+          : '未打开项目'
+
+        const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60
+        box.textContent = ''
+        const messages = context.messages || []
+        if (!messages.length) {
+          const empty = document.createElement('div')
+          empty.className = 'empty'
+          empty.textContent = '还没有消息，直接在下方输入内容试试。'
+          box.appendChild(empty)
+          return
+        }
+        for (const message of messages.slice(-30)) {
+          const item = document.createElement('div')
+          item.className = 'msg' + (message.role === 'user' ? ' user' : '')
+          const meta = document.createElement('span')
+          meta.className = 'meta'
+          const toolCount = message.tools?.length ?? 0
+          meta.textContent =
+            (message.role === 'user' ? '你' : 'AI') +
+            (toolCount ? ` · ${toolCount} 次工具调用` : '') +
+            (message.streaming ? ' · 生成中…' : '')
+          const body = document.createElement('span')
+          body.textContent = message.content || message.error || '（无内容）'
+          item.appendChild(meta)
+          item.appendChild(body)
+          box.appendChild(item)
+        }
+        if (nearBottom) {
+          box.scrollTop = box.scrollHeight
+        }
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (
+          !message ||
+          message.source !== 'deep9999-host' ||
+          message.apiVersion !== 1 ||
+          message.instanceId !== instanceId
+        ) {
+          return
+        }
+        if (message.type === 'init' || message.type === 'context.changed') {
+          render(message.payload)
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+
+      async function send() {
+        const text = input.value.trim()
+        if (!text || streaming) return
+        input.value = ''
+        try {
+          const outcome = await request('chat.send', { text })
+          if (!outcome?.accepted) {
+            input.value = text
+          }
+        } catch (error) {
+          input.value = text
+          alert(error.message)
+        }
+      }
+
+      sendButton.onclick = send
+      stopButton.onclick = () => request('chat.stop').catch((error) => alert(error.message))
+      input.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault()
+          send()
+        }
+      })
+      isDark.addEventListener('change', () => request('context.get').then(render).catch(() => {}))
+
+      post({ type: 'ready' })
+      request('context.get').then(render).catch((error) => {
+        box.textContent = '读取上下文失败：' + error.message
+      })
+    </script>
+  </body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "deep9999-desktop",
+  "version": "0.1.0",
+  "description": "Deep9999 AI 编程工作台（桌面端）",
+  "main": "./out/main/index.js",
+  "author": "deep9999",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "preview": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json --composite false && tsc --noEmit -p tsconfig.web.json --composite false",
+    "core:stub": "node scripts/generate-core-stub.mjs",
+    "package": "electron-vite build && electron-builder --dir",
+    "build:obfuscate": "electron-vite build && node scripts/obfuscate-build.mjs",
+    "dist": "npm run build:obfuscate && electron-builder",
+    "dist:plain": "electron-vite build && electron-builder"
+  },
+  "dependencies": {
+    "@deep9999/core": "file:vendor/deep9999-core-0.1.0.tgz",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@monaco-editor/react": "^4.6.0",
+    "@playwright/mcp": "^0.0.86",
+    "highlight.js": "^11.11.1",
+    "lucide-react": "^0.468.0",
+    "mermaid": "^12.4.1",
+    "monaco-editor": "^0.52.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-markdown": "^9.0.3",
+    "remark-gfm": "^4.0.0",
+    "typescript": "^5.7.2",
+    "web-tree-sitter": "^0.25.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/react": "^18.3.17",
+    "@types/react-dom": "^18.3.5",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "electron-vite": "^2.3.0",
+    "javascript-obfuscator": "^4.2.2",
+    "tree-sitter-wasms": "^0.1.13",
+    "vite": "^5.4.11"
+  }
+}

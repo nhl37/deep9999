@@ -1,0 +1,30 @@
+{
+  "id": "hellodemo-roles",
+  "name": "HelloDemo 角色",
+  "version": "1.0.2",
+  "description": "示例：插件声明角色，安装并启用后出现在「角色」设置里（默认不勾选，需手动启用）；面板可调用 ui.closePanel 关闭自身。",
+  "apiVersion": 1,
+  "entry": "index.html",
+  "slots": ["panel.right"],
+  "panelTitle": "HelloDemo 角色示例",
+  "permissions": ["ui.control"],
+  "roles": [
+    {
+      "id": "reviewer",
+      "name": "审查员（只读示例）",
+      "description": "只读代码并给出审查结论；插件声明为不可编辑。",
+      "prompt": "你是严格的代码审查员。先读相关文件，再只报告确定的问题，按严重程度排序，并给出文件与行号。不要修改文件。",
+      "promptEn": "You are a strict code reviewer. Read the relevant files first, then report only confirmed issues ordered by severity with file and line references. Do not modify files.",
+      "tools": ["file_read_full", "version_list"],
+      "editable": false
+    },
+    {
+      "id": "explainer",
+      "name": "讲解员（可编辑示例）",
+      "description": "把复杂逻辑讲清楚；插件允许用户在宿主里修改提示词与工具。",
+      "prompt": "你是耐心的技术讲解员。面向不了解上下文的读者，先给结论，再用最小例子解释关键流程，必要时引用文件路径与行号。",
+      "tools": ["file_read_full", "file_read_line", "ask_user"],
+      "editable": true
+    }
+  ]
+}

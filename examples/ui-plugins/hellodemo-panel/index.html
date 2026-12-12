@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>HelloDemo 面板</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1f24;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --accent: #2563eb;
+        --soft: #f6f8fa;
+      }
+      html[data-theme='dark'] {
+        --bg: #16181d;
+        --fg: #e6e8eb;
+        --muted: #9aa4b2;
+        --line: #2a2f37;
+        --accent: #6ea8fe;
+        --soft: #1d2127;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 14px;
+        background: var(--bg);
+        color: var(--fg);
+        font: 12.5px/1.6 -apple-system, 'Segoe UI', 'PingFang SC', sans-serif;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 14px;
+      }
+      .hint {
+        margin: 0 0 12px;
+        color: var(--muted);
+      }
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--soft);
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 3px 0;
+      }
+      .row span:first-child {
+        color: var(--muted);
+        flex: none;
+      }
+      .row span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        text-align: right;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      button {
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--fg);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font: inherit;
+        cursor: pointer;
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button:active {
+        transform: translateY(1px);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HelloDemo 右侧面板</h1>
+    <p class="hint">示例：读取 context、响应 context.changed、调用 ui.notify。</p>
+
+    <div class="card">
+      <div class="row"><span>项目</span><span id="project">-</span></div>
+      <div class="row"><span>项目根目录</span><span id="root">-</span></div>
+      <div class="row"><span>会话</span><span id="session">-</span></div>
+      <div class="row"><span>消息数</span><span id="count">-</span></div>
+      <div class="row"><span>正在生成</span><span id="streaming">-</span></div>
+      <div class="row"><span>主题 / 语言</span><span id="theme">-</span></div>
+    </div>
+
+    <div class="actions">
+      <button class="primary" id="notify">发一条通知</button>
+      <button id="refresh">手动 context.get</button>
+      <button id="close" title="关闭后从右侧标签栏隐藏，可再次打开">关闭面板</button>
+    </div>
+
+    <script>
+      // ── 插件桥（每个插件页都必须做这三件事：ready / 回传 instanceId / 处理 response） ──
+      const instanceId = new URLSearchParams(location.search).get('instanceId') || ''
+      const pending = new Map()
+      let seq = 0
+      const isDark = matchMedia('(prefers-color-scheme: dark)')
+
+      function post(message) {
+        parent.postMessage(
+          { source: 'deep9999-plugin', apiVersion: 1, instanceId, ...message },
+          '*'
+        )
+      }
+
+      function request(method, params = {}) {
+        const requestId = 'r' + ++seq
+        return new Promise((resolve, reject) => {
+          pending.set(requestId, { resolve, reject })
+          post({ type: 'request', requestId, method, params })
+        })
+      }
+
+      function applyTheme(theme) {
+        const resolved = theme === 'system' ? (isDark.matches ? 'dark' : 'light') : theme
+        document.documentElement.dataset.theme = resolved || 'light'
+      }
+
+      function render(context) {
+        if (!context) return
+        applyTheme(context.theme)
+        document.getElementById('project').textContent = context.project?.name || '（未打开）'
+        document.getElementById('root').textContent = context.project?.root || '-'
+        document.getElementById('session').textContent = context.sessionId || '-'
+        document.getElementById('count').textContent = String(context.messages?.length ?? 0)
+        document.getElementById('streaming').textContent = context.streaming ? '是' : '否'
+        document.getElementById('theme').textContent = `${context.theme} / ${context.language}`
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.source !== parent) return
+        const message = event.data
+        if (
+          !message ||
+          message.source !== 'deep9999-host' ||
+          message.apiVersion !== 1 ||
+          message.instanceId !== instanceId
+        ) {
+          return
+        }
+        if (message.type === 'init' || message.type === 'context.changed') {
+          render(message.payload)
+          return
+        }
+        if (message.type === 'response') {
+          const item = pending.get(message.requestId)
+          if (!item) return
+          pending.delete(message.requestId)
+          message.error ? item.reject(new Error(message.error)) : item.resolve(message.result)
+        }
+      })
+
+      isDark.addEventListener('change', () => request('context.get').then(render).catch(() => {}))
+      post({ type: 'ready' })
+
+      document.getElementById('refresh').onclick = () => {
+        request('context.get').then(render).catch((error) => alert(error.message))
+      }
+      document.getElementById('notify').onclick = () => {
+        request('ui.notify', { text: 'HelloDemo：来自插件右侧面板的通知', tone: 'success' }).catch(
+          (error) => alert(error.message)
+        )
+      }
+      document.getElementById('close').onclick = () => {
+        request('ui.closePanel').catch((error) => alert(error.message))
+      }
+    </script>
+  </body>
+</html>

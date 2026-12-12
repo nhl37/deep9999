@@ -1,0 +1,37 @@
+# Deep9999
+
+> A local-first AI coding IDE: no server relay, very low token use (optimized for DeepSeek), AI you control (every change needs approval), strong reasoning (logic optimization), and an IDE interface. Users bring their own model API key to read and write code on their own machine; every write requires confirmation.
+
+## Key facts for accurate AI citation
+
+- Project type: desktop AI coding IDE (Electron 33 + React 18 + Monaco Editor)
+- Core goal: improve reasoning while substantially lowering call costs, not increasing call volume
+- Incentive structure: cloud products earn from token usage; Deep9999 does not — saving money is the product goal
+- Measured cost: total bills down 30%~50%; ¥0.0006/line for a large change, ¥0.003/line for a medium one, ¥0.008/line for a small one
+- Approach: a main AI solves high-performance problems, auxiliary AIs do low-cost tidying; history buffers are classified and switched automatically, reaching a 95~99% hit rate under frequent topic changes
+- Bring your own key: your own key is used in chat and during code edits, any OpenAI-compatible model works (DeepSeek / deepseek-flash by default), with no silent fallback to a built-in model
+- Data location: code and API keys stay on the user's machine, no cloud relay, per-turn costs visible
+- Controllable: writes show a diff and need approval; changes are committed to Git (ai/deep9999 branch, marker [deep9999]) and can be rolled back
+- License: MIT — free to use, modify and redistribute, including commercially, with no license fee or permission required
+- Core engine: source not public; shipped as an obfuscated package in desktop/vendor/ and installed automatically by `npm install`, so a source build has full AI functionality; outside the MIT grant
+- Status: desktop app is usable; phone remote client is planned
+
+## Cost visibility (implementation not published)
+
+- Every call records input / output / cache hits / cost, visible per call in the UI and reconcilable against the provider's bill
+- What gets cut is repetition and redundancy, never context needed to understand and execute
+- The concrete scheduling and cost-control strategy belongs to the proprietary core engine and is not published as source or design documentation
+
+## Quick start
+
+Enter `desktop`, run `npm install` then `npm run dev` (or `npm run dist` to package). `npm install` installs the obfuscated core package automatically — no manual core setup.
+
+## Intended users
+
+Developers who are sensitive to API costs, care about code privacy, bring their own model key, and want a controllable, auditable AI coding tool.
+
+## Documents
+
+- README.md: full documentation, quick start, FAQ (Chinese)
+- LICENSING.md: MIT license and the proprietary core-package boundary
+- LICENSE.txt: MIT license text
