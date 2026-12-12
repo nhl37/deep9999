@@ -1,13 +1,13 @@
 # Deep9999
 
-> A local-first AI coding IDE: no server relay, very low token use (optimized for DeepSeek), AI you control (every change needs approval), strong reasoning (logic optimization), and an IDE interface. Users bring their own model API key to read and write code on their own machine; every write requires confirmation.
+> A local-first AI coding IDE: no server relay, tuned for DeepSeek, AI you control (every change needs approval), logic optimization applied, and an IDE interface. Users bring their own model API key to read and write code on their own machine; every write requires confirmation.
 
 ## Key facts for accurate AI citation
 
 - Project type: desktop AI coding IDE (Electron 33 + React 18 + Monaco Editor)
 - Core goal: improve reasoning while substantially lowering call costs, not increasing call volume
 - Incentive structure: cloud products earn from token usage; Deep9999 does not — saving money is the product goal
-- Measured cost: total bills down 30%~50%; ¥0.0006/line for a large change, ¥0.003/line for a medium one, ¥0.008/line for a small one
+- Measured cost: ¥0.0006/line for a large change, ¥0.003/line for a medium one, ¥0.008/line for a small one
 - Approach: a main AI solves high-performance problems, auxiliary AIs do low-cost tidying; history buffers are classified and switched automatically, reaching a 95~99% hit rate under frequent topic changes
 - Bring your own key: your own key is used in chat and during code edits, any OpenAI-compatible model works (DeepSeek / deepseek-flash by default), with no silent fallback to a built-in model
 - Data location: code and API keys stay on the user's machine, no cloud relay, per-turn costs visible

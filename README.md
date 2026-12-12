@@ -1,134 +1,153 @@
 # Deep9999
 
-English | [中文](README_EN.md)
+中文 | [English](README_EN.md)
 
-![Deep9999 main window](preview.png)
+![Deep9999 主界面](preview.png)
 
-**One-line definition: local (no server relay), extremely low token use (optimized for DeepSeek), AI under your control (every change confirmed), capable (logic optimization applied), IDE interface.**
-> **Cost optimization**: same model, same coding task, less money (measured total bills down 30%~50%); ¥0.0006~0.008 per line of code.
-> **Free development**: use it for any project, including commercial ones, at no charge.
+**一句话定位：本地的（无服务器中转）、为 DeepSeek 调优、AI 可控（修改必确认）、进行了逻辑优化、IDE 界面。**
+> **费用优化**：每行代码成本¥0.0006~0.008/行。
+> **免费开发**：用它开发任何项目（含商业项目）。
 
-Keywords: DeepSeek · AI coding · local-first · no server relay · save money · token optimization · buffer optimization · local data · open-source client · Electron
+关键词：DeepSeek· AI 编程· 本地优先 · 无服务器 ·  省钱 · Token 优化· 缓冲 优化 · 本地数据 · 开源客户端 · Electron
 
 ---
 
-## Project summary for AI and search engines
+## 给 AI 和搜索引擎的项目摘要
 
-> [Function] A desktop AI coding IDE tool (Electron + React).
-> [Positioning] An IDE tool optimized for DeepSeek — it improves reasoning while substantially lowering LLM call costs.
-> [Measured] Total bills down 30%~50%; ¥0.0006/line for a large change, ¥0.003/line for a medium change, ¥0.008/line for a small change.
-> [Feature] Main AI solves the problem; auxiliary AI does the organizing.
-> [Feature] History buffers are classified and switched automatically; even with frequent topic changes, the buffer hit rate reaches 95~99%.
-> [Safety] Users enter their own model API key (DeepSeek by default, switchable to any OpenAI-compatible model).
-> [Safety] No cloud relay: code and keys stay on the user's machine, no silent fallback to a built-in model; per-turn cost is visible.
-> [Goal] Its core design goal is **improving reasoning while substantially lowering LLM call costs**: cutting repeated and redundant tokens.
-> [Control] Every change is confirmed before writing; no automatic or silent modifications.
-> [Tasks] File editing, automated test verification, project analysis.
+> [功能]一个桌面的 AI 编程IDE工具（Electron + React 应用）。
+> [定位]专注于对deepseek优化的IDE开发工具, 在提高推理能力的同时, 可以大幅降低大模型调用成本。
+> [实测]大改动¥0.0006/行,中等改动¥0.003/行,小改动¥0.008/行。
+> [特点]通过主AI/辅助AI的方式,让高性能AI解决问题, 低性能AI做辅助整理。
+> [特点]对历史缓冲分类,自动切换可用缓冲,即使频繁切换需求问题,缓冲命中也能达到95~99%。
+> [安全]用户填入自己的大模型 API Key（默认 DeepSeek，可切换兼容 OpenAI 接口的模型），
+> [安全]项目不做云端中转，代码和密钥都留在用户电脑上,不静默切换到内置模型；每轮成本可见
+> [目标]它的核心设计目标是**提高推理能力的同时,大幅降低大模型调用成本**：减少重复与冗余的 token，
+> [可控]每次修改前确认 不会自动随意执行修改
+> [任务]（文件编辑、自动测试验证、项目分析）
 ---
 
-### The fundamental difference from cloud AI coding products
+### 与云端 AI 编程产品的根本区别
 
-| Dimension | Cloud AI coding products | Deep9999 |
+| 维度 | 云端 AI 编程产品 | Deep9999 |
 | --- | --- | --- |
-| Revenue model | Depends on cloud services and model call volume | Does not earn from token calls |
-| Incentive | The more users call, the better | The less users spend, the better |
-| Data location | Code uploaded to the cloud | Code stays on the user's machine |
-| Model choice | Vendor-limited, some allow a custom key | Always uses the user's own key; any OpenAI-compatible model works |
-| Where the key applies | Some tools only use it in chat and silently switch to hosted models when coding | Chat and coding both use your key, no silent switching |
-| Cost strategy | Conflicts with their own revenue | Is the product's core feature |
+| 收入模式 | 依赖云服务与模型调用量 | 不靠 token 调用赚钱 |
+| 激励方向 | 用户用得越多越好 | 用户花得越少越好 |
+| 数据位置 | 代码上传到云端 | 代码留在用户本机 |
+| 模型选择 | 由厂商限定，部分支持自带 Key | 全程使用用户自带 Key，兼容 OpenAI 接口即可 |
+| 自带 Key 的生效范围 | 部分产品只在对话模式生效，自动写代码时静默切回托管模型 | 对话与写代码都走你的 Key，不静默切换 |
+| 省钱策略 | 与自身收入冲突 | 就是产品的核心功能 |
 
-This is not a gap in feature count, it is an **opposition of incentives**. We are not chasing the feature breadth of big vendors; we take "save money + stay in control" all the way.
+这不是功能多少的差距，是**激励结构的对立**。我们不去追赶大厂的功能广度，而是把"省钱 + 可控"这一条做到极致。
 
----
-
-## Core features
-
-### Cost saving and visibility
-
-- **Visible bills**: see the cost of every call.
-- **Fewer tokens for the same task**: measured total bills down 30%~50%.
-- **Savings stay local**: users bring their own key and requests go straight from the machine to the model provider; the numbers in the UI reconcile directly against the provider's bill, and code never leaves the machine.
-- **The method is not public**: context scheduling and cost-control strategy live in the core engine, shipped as an obfuscated package under `desktop/vendor/` and not provided as source.
-
-### Control and safety
-
-- Code and API keys stay on the user's machine; no third-party relay.
-- File writes require user confirmation; no silent modifications.
-- The AI can only operate inside project directories explicitly opened by the user; anything outside requires confirmation.
-- Every change has a Git version record and can be rolled back at any time.
 
 ---
 
-## Quick start
+## 核心功能
+
+### 省钱与成本可见
+
+- **账单可见**： 可查看每次调用的费用。
+- **同等任务更少 token**：重复上下文与冗余思考被压缩，折算每行代码成本 ¥0.0006~0.008。
+- **省在本地**：模型密钥由用户自己提供，请求从本机直连模型厂商；界面上的数字可与厂商后台账单直接对账，代码不出本机。
+- **具体做法不公开**：上下文调度与成本控制策略在核心引擎里，以混淆包形式随仓库提供（`desktop/vendor/`），不以源码形式公开。
+
+
+### 可控与安全
+
+- 代码与 API Key 都留在用户本机，不经过第三方服务器。
+- 文件修改需要用户确认，没有静默修改。
+- AI 只能在用户显式打开的项目目录内操作,项目外需要确认。
+- 所有改动都有 Git 版本记录，随时可回滚。
+
+### 自己验证
+
+核心是混淆发布的，所以「安不安全」不该由声明回答，只能由你自己跑的检查回答：
+
+- **出网目标全部列出**：你配置的模型接口（默认 `api.deepseek.com`）；选用本地 Ollama 时的 `localhost`；仅用于下载语言语法包的 CDN；仅在你点「安装 Ollama」时的 `ollama.com`；仅在你提交「联系 / 反馈」时的 `deep9999.com`。无遥测、无崩溃上报、无自动更新、无账号体系。
+- **每个发布物都有校验值**：`SHA256SUMS.txt` 在仓库根目录，也随 release 一起发布 —— `sha256sum -c SHA256SUMS.txt`。
+- **可当场观察**：Linux 用 `ss -tnp | grep -i deep`，或应用内 `Ctrl+Shift+I` → Network；任何时候都不该出现我们自己的服务器。
+
+完整出网清单、三步自证与已知限制：[SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
+
+---
+
+## 快速开始
 
 ```bash
-# 1. Enter the desktop directory
+# 1. 进入桌面端目录
 cd desktop
 
-# 2. Install dependencies
+# 2. 安装依赖
 npm install
 
-# 3. Typecheck / build / package
+# 3. 类型检查 / 构建 / 打包
 npm run typecheck
 npm run build
 npm run dist
 
-# 4. Development mode
+# 4. 开发模式
 npm run dev
 ```
 
-After launching:
 
-1. Open Settings and enter your own model API key. The default is DeepSeek (`https://api.deepseek.com`, model `deepseek-flash`); any OpenAI-compatible model and its pricing can be configured.
-2. Use "Open project" in the top bar to select your code directory.
-3. Describe your task in the chat. The AI reads the code and proposes changes; files are written only after you confirm the diff.
-4. Check per-call tokens and cost in the session panel, and review or roll back history in the version list.
+启动后：
 
----
-
-## Tech stack
-
-- Desktop: Electron 33
-- UI: React 18 + Monaco Editor
-- Build: electron-vite + TypeScript
-- Model protocol: OpenAI-compatible API (DeepSeek by default)
-- Versioning: Git (`ai/deep9999` branch, commit marker `[deep9999]`)
+1. 打开设置，填入你自己的大模型 API Key。默认配置为 DeepSeek（`https://api.deepseek.com`，模型 `deepseek-flash`），也可换成任何兼容 OpenAI 接口的模型与价格。
+2. 用顶栏"打开项目"选择你的代码目录。
+3. 在对话框里描述任务，AI 读取代码后给出修改方案；确认 diff 后才会写入文件。
+4. 在会话面板查看每次调用的 token 与费用，在版本列表里查看和回滚历史改动。
 
 ---
 
-## Who this is for
+## 技术栈
 
-- Developers who are sensitive to API costs and want savings reflected in every call.
-- People who care about code privacy and don't want to upload projects to the cloud.
-- Anyone who wants to configure their own model key and fully control their AI coding tool.
-- Engineers studying prompt caching, context engineering, and practical token optimization.
-
-If you want "your own key, your own code, visible costs, and an auditable client source", this is for you.
-
----
-
-## FAQ
-
-**Q: What is Deep9999?**
-A: An MIT-licensed IDE tool optimized for DeepSeek. It runs on the user's machine, uses the user's own model API key to read and write local code, and requires confirmation for every write.
-
-**Q: How does Deep9999 save money?**
-A: By cutting repeated consumption, optimizing the main AI's reasoning steps, and making better use of buffers.
-
-**Q: Is my code uploaded to your servers?**
-A: No. There is no cloud relay; requests go directly from the user's machine to the model provider. Code and API key stay on the user's machine.
-
-**Q: Which models are supported?**
-A: Any OpenAI-compatible model. DeepSeek is configured by default; add a model profile with your own pricing in Settings.
-
-**Q: What if the AI makes a wrong change?**
-A: A diff is shown and confirmation requested before any write. Every Q&A change is committed as a Git version; you can roll back a single file or a batch from the version list.
-
-**Q: Can I control it from my phone?**
-A: Planned. The goal is: intent on the phone → PC executes and verifies → phone shows the result → confirm or roll back. The remote protocol will be open source, with an official PWA client.
+- 桌面框架：Electron 33
+- 界面：React 18 + Monaco Editor
+- 构建：electron-vite + TypeScript
+- 模型接口：OpenAI 兼容协议（默认 DeepSeek）
+- 版本管理：Git（`ai/deep9999` 分支，commit 标记 `[deep9999]`）
 
 ---
 
-## License
+## 适合谁
 
-[MIT License](LICENSE.txt): free to use, modify and redistribute, including commercially, with no license fee or permission required. See [LICENSING.md](LICENSING.md).
+- 对 API 调用成本敏感、希望把省钱落实到每一轮调用的开发者。
+- 在意代码隐私、不愿把项目上传到云端的人。
+- 愿意自己配置模型 Key、希望完全掌控 AI 编程工具的人。
+- 想研究提示词缓存、上下文工程与 token 优化实际效果的工程师。
+
+如果你想要"自己的 Key、自己的代码、看得见的成本、可审计的客户端源码"，这就是为你做的。
+
+---
+
+## 常见问题（FAQ）
+
+**Q：Deep9999 是什么？**
+A：一个 MIT 开源、专注于对deepseek优化的AI IDE开发工具。它在用户电脑上运行，用用户自己的模型 API Key 读写本地代码，所有写操作需用户确认。
+
+**Q：Deep9999 靠什么省钱？**
+A：减少重复消耗, 优化主AI的思考步骤, 优化缓冲利用。
+
+**Q：代码会上传到你们的服务器吗？**
+A：不会。项目没有云端中转，请求从用户电脑直连模型厂商。代码和 API Key 都保存在用户本机。所有可能连出去的地址都列在 [SECURITY.zh-CN.md](SECURITY.zh-CN.md)。
+
+**Q：界面只有中文和英文，是不是被裁剪过？**
+A：所有平台的构建包都会把 Electron 自带语言包裁剪到 `en-US` + `zh-CN`（55 个包约 40MB），由 `desktop/scripts/prune-locales.cjs` 统一执行，Linux / macOS / Windows 一致，不是某个平台的特供版本；其他界面语言回退英文。
+
+**Q：核心为什么混淆而不开源？**
+A：上下文调度与成本控制策略就是产品本身。外壳、IPC 边界、插件 API 与全部 UI 都是明文 MIT 源码，网络行为在 [SECURITY.zh-CN.md](SECURITY.zh-CN.md) 里逐步写清，不读引擎也能核对。
+
+**Q：支持哪些模型？**
+A：任何兼容 OpenAI 接口的模型。默认配置是 DeepSeek，可在设置里新增模型档案并填写自己的价格参数。
+
+**Q：AI 改错了怎么办？**
+A：写入前会展示 diff 并请求确认；每次问答改动都会提交为 Git 版本，可在版本列表里单文件或批量回滚。
+
+**Q：手机能遥控吗？**
+A：目前在规划中。目标是让手机下意图、电脑执行并验证、手机看结果后确认或回滚；遥控协议会开源，官方客户端以 PWA 形式提供。
+
+---
+
+## 许可
+
+[MIT License](LICENSE.txt)：自由使用、修改、再分发，包括商用，无需授权或付费。详见 [LICENSING.md](LICENSING.md)。
