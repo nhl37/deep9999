@@ -45,6 +45,11 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('class', 'deep9999-desktop')
 }
 
+// 窗口打开动画会让窗口先用系统底色/半透明铺一帧：Windows 上是黑闪一下，Wayland/GNOME
+// 上是整个窗口淡入，看起来是启动时整体暗一下再亮起来。全平台关掉窗口动画，窗口一出现
+// 就是已绘制的内容。
+app.commandLine.appendSwitch('wm-window-animations-disabled')
+
 const TAKEOVER_TIMEOUT_MS = 8_000
 const TAKEOVER_POLL_MS = 150
 
@@ -135,20 +140,24 @@ function appIconPath(): string {
 }
 
 function createWindow(): BrowserWindow {
-  // 设置页里的模型卡片展开后很高：退出全屏后沿用这组尽量撑满工作区的尺寸，
-  // 小屏按比例缩小（minWidth/minHeight 兜底）。
-  const workArea = screen.getPrimaryDisplay().workAreaSize
+  // 启动即铺满工作区，且窗口创建尺寸就是最终尺寸：Wayland/GNOME 下「先按小尺寸 show()、
+  // 再 maximize()」会播两次窗口动画并重排一次，表现为启动时整体暗一下再亮起来。一次到位
+  // 就没有中间帧。minWidth/minHeight 只对小屏兜底。
+  // 注意：不要用 fullscreen: true——那是系统级全屏，会盖住系统栏。真要全屏由顶栏的
+  // 全屏按钮主动触发（setFullScreen）。代价：退出最大化后的还原尺寸也是工作区大小。
+  const workArea = screen.getPrimaryDisplay().workArea
   const created = new BrowserWindow({
-    width: Math.max(1100, Math.min(1680, Math.round(workArea.width * 0.94))),
-    height: Math.max(720, Math.min(1040, Math.round(workArea.height * 0.94))),
+    x: workArea.x,
+    y: workArea.y,
+    width: workArea.width,
+    height: workArea.height,
     minWidth: 980,
     minHeight: 620,
-    // 启动即最大化：只填满工作区，保留系统栏/任务栏。不要用 fullscreen: true——那是
-    // 系统级全屏，会盖住系统栏。真要全屏由顶栏的全屏按钮主动触发（setFullScreen）。
-    // 上面的 width/height 只作为退出最大化后的还原尺寸。
     maximizable: true,
     resizable: true,
     show: false,
+    // 隐藏状态下也照常出帧，show 前就能拿到首帧，避免 Windows 上空窗口先黑一帧。
+    paintWhenInitiallyHidden: true,
     // 底色必须与页面 body 的 --bg 一致：写死深色时浅色主题会在窗口 map 的头几帧露出深底，
     // 再被页面帧盖成浅色，看起来像启动时重新着色一次。
     backgroundColor: windowBackgroundColor(getSettings().theme, nativeTheme.shouldUseDarkColors),
@@ -169,21 +178,59 @@ function createWindow(): BrowserWindow {
     }
   })
 
+  // Windows：先在隐藏状态下最大化。窗口显示后再放大，Windows 会把新扩出来的区域
+  // 先画成黑色等重绘，看起来就是启动时黑闪一下。
+  if (process.platform === 'win32') {
+    created.maximize()
+  }
+
   // APP_TEST=1 表示本进程是被页面自查拉起来的第二实例：不显示窗口，否则真实的
   // 界面窗口会弹出来并抢焦点（渲染照常进行，CDP 仍能读到页面）。
   const headlessForTest = process.env['APP_TEST'] === '1'
-  created.once('ready-to-show', () => {
-    if (headlessForTest) {
+  // Windows 上 ready-to-show 可能先于首帧真正呈现，show 出来会有一次黑底闪现。
+  // 额外等渲染进程回报首帧已绘制（main.tsx 在首个 rAF 后发送），再显示窗口；
+  // 回报迟迟不来时用超时兜底，避免页面异常时窗口一直不出现。
+  let readyToShow = false
+  let firstPainted = false
+  let shown = false
+  const tryShow = (): void => {
+    if (shown || headlessForTest || !readyToShow || !firstPainted) {
       return
     }
-    created.show()
-    // Wayland/GNOME 下 show() 之后窗口才被 map，紧接着调 maximize() 会被窗口管理器丢掉
-    // （窗口停在构造尺寸）。等一帧再请求最大化。
+    shown = true
+    // Windows 上首帧还要经 GPU 进程合成到窗口表面，等一两帧再 show，避免 map 时
+    // 取不到已绘制的表面而露出黑底。
+    setTimeout(
+      () => {
+        if (created.isDestroyed()) {
+          return
+        }
+        created.show()
+        // 尺寸已是工作区大小，这里只把窗口状态标成最大化（还原按钮/拖拽行为与系统一致），
+        // 不再改变尺寸，因此不会触发重排。Wayland/GNOME 下 show() 之后窗口才被 map，
+        // 紧接着调 maximize() 会被窗口管理器丢掉，所以仍等一帧。
+        setTimeout(() => {
+          if (!created.isDestroyed() && !created.isMaximized()) {
+            created.maximize()
+          }
+        }, 120)
+      },
+      process.platform === 'win32' ? 120 : 0
+    )
+  }
+  created.webContents.on('ipc-message', (_event, channel) => {
+    if (channel === 'ui:first-paint') {
+      firstPainted = true
+      tryShow()
+    }
+  })
+  created.once('ready-to-show', () => {
+    readyToShow = true
+    tryShow()
     setTimeout(() => {
-      if (!created.isDestroyed() && !created.isMaximized()) {
-        created.maximize()
-      }
-    }, 120)
+      firstPainted = true
+      tryShow()
+    }, 800)
   })
 
   // 顶栏窗口按钮的状态回推：最大化/全屏可能是窗口管理器改的，按钮图标要跟着变。

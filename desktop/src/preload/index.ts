@@ -56,6 +56,14 @@ function subscribe<T>(channel: string, callback: (payload: T) => void): () => vo
   }
 }
 
+// 首帧绘制完成（renderer/main.tsx 在首个 rAF 后派发）：主进程收到后才 show 窗口，
+// 避免 Windows 上窗口先以黑底出现、再被页面帧覆盖。
+window.addEventListener(
+  'deep9999:first-paint',
+  () => ipcRenderer.send('ui:first-paint'),
+  { once: true }
+)
+
 const api: WindowApi = {
   balance: {
     onAlert: (callback) => subscribe<BalanceAlert>('balance:alert', callback)

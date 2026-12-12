@@ -84,3 +84,7 @@ docs/deep9999-business-summary.md
 desktop/.appimage-extract/
 # 本地发布产物（单个 460MB+），只上传到 release，不入库
 /release-1.0.0/
+
+# Python 编译产物
+__pycache__/
+*.pyc
