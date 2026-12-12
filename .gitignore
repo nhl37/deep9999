@@ -82,3 +82,5 @@ docs/deep9999-business-summary.md
 # AppImage 解包残留，不属于源码
 /squashfs-root/
 desktop/.appimage-extract/
+# 本地发布产物（单个 460MB+），只上传到 release，不入库
+/release-1.0.0/

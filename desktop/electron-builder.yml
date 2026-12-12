@@ -41,6 +41,8 @@ extraResources:
 # 没有原生模块，跳过 rebuild 可以省掉每次数十秒
 npmRebuild: false
 asar: true
+# 裁剪 Electron 自带语言包：55 种 .pak 约 40MB，只留中英，其余回退 en-US。
+afterPack: scripts/prune-locales.cjs
 # 发布页按文件名识别平台/arch，平台关键字必须出现在包名里。
 # 三个 target 都显式写 artifactName，避免默认名（Deep9999-0.1.18.AppImage）被判 [INVALID_PARAM]。
 win:
