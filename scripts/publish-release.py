@@ -232,6 +232,7 @@ def main():
     p.add_argument("--upload-only", action="store_true", help="跳过构建，只重新打包/上传现有产物")
     p.add_argument("--platforms", default="linux,windows", help="构建平台，逗号分隔：linux,windows（默认两者）")
     p.add_argument("--only", choices=["github", "gitcode"], help="只上传一个平台")
+    p.add_argument("--files", help="只上传指定文件，逗号分隔（如 Deep9999-1.0.0-windows-x64.zip）；版本号与校验和仍会重算")
     p.add_argument("--check", action="store_true", help="只检查凭证与 Release 附件")
     args = p.parse_args()
 
@@ -245,6 +246,13 @@ def main():
             bump_version(args.version)
         build([x.strip() for x in args.platforms.split(",") if x.strip()])
     files = collect_files(args.version)
+    if args.files:
+        want = [x.strip() for x in args.files.split(",") if x.strip()]
+        have = {f.name for f in files}
+        missing = [x for x in want if x not in have]
+        if missing:
+            sys.exit(f"找不到文件：{', '.join(missing)}")
+        files = [f for f in files if f.name in set(want)]
     pats = managed_patterns(files)
 
     log("上传文件：" + ", ".join(f.name for f in files))

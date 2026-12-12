@@ -42,7 +42,8 @@ extraResources:
 npmRebuild: false
 asar: true
 # 裁剪 Electron 自带语言包：55 种 .pak 约 40MB，只留中英，其余回退 en-US。
-afterPack: scripts/prune-locales.cjs
+# patch-win-exe.cjs：本机无 Wine 时 Windows 只能关掉 rcedit，这里用纯 JS 补写 exe 图标与版本信息。
+afterPack: scripts/after-pack.cjs
 # 发布页按文件名识别平台/arch，平台关键字必须出现在包名里。
 # 三个 target 都显式写 artifactName，避免默认名（Deep9999-0.1.18.AppImage）被判 [INVALID_PARAM]。
 win:
