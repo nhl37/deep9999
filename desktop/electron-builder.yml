@@ -63,8 +63,14 @@ linux:
   artifactName: Deep9999-${version}-linux-x64.AppImage
   target:
     - AppImage
+    - deb
   category: Development
   # AppImage 里的可执行文件/desktop 都叫 deep9999-desktop，X11 的 WM_CLASS 也是它；
   # 这里显式写成同一个值（默认会写成 productName=Deep9999，对不上就回落成 Electron 图标）
   desktop:
     StartupWMClass: deep9999-desktop
+# deb 的 ${arch} 是 amd64，与 AppImage 的命名规则不同，单独给模板，避免覆盖上面的 AppImage 名。
+deb:
+  artifactName: Deep9999-${version}-linux-${arch}.deb
+  # dpkg 的 Maintainer 字段必填，取仓库提交者身份。
+  maintainer: nhl <22347228@qq.com>

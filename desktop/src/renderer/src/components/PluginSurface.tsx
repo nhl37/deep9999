@@ -22,7 +22,7 @@ import type { AskWriteTarget } from '@shared/types'
 import type { ChatItem, OpenFileHandler, OpenFileTarget, Toast } from '../types'
 import { setComposerInsert } from '../composer-bridge'
 
-/** 富聊天页需要的宿主能力；缺省时插件只能使用基础 API。 */
+/** 插件聊天页需要的宿主能力；缺省时插件只能使用基础 API。 */
 export interface PluginRichBridge {
   settings: AppSettings
   compactions: CompressionRecord[]

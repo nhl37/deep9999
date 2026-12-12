@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 一键产出发布包：编译 + 混淆 + electron-builder 打包。
-#   Linux   -> linux AppImage + windows zip
+#   Linux   -> linux AppImage + deb + windows zip
 #   macOS   -> macos zip（x64 + arm64）
 # 加 --all 再补上其余平台：Linux 上额外打 macos zip（未签名），macOS 上额外打 linux + windows。
 # 产物统一落在 desktop/release/，形态由 electron-builder.yml 决定。

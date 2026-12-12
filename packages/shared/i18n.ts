@@ -1483,10 +1483,6 @@ const EN: Record<string, string> = {
     'Read prompt library',
   '插件 API 说明':
     'Plugin API reference',
-  'Deep9999 富聊天':
-    'Deep9999 Rich Chat',
-  '带工具卡、费用明细与对比缓冲的主聊天页':
-    'Main chat page with tool cards, cost breakdown, and comparison buffers',
   'HelloDemo 角色':
     'HelloDemo Roles',
   '示例：插件声明角色，安装并启用后出现在「角色」设置里（默认不勾选，需手动启用）；面板可调用 ui.closePanel 关闭自身。':

@@ -4,6 +4,7 @@
   "description": "Deep9999 AI 编程工作台（桌面端）",
   "main": "./out/main/index.js",
   "author": "deep9999",
+  "homepage": "https://gitcode.com/ninghao37/deep9999",
   "license": "MIT",
   "private": true,
   "scripts": {

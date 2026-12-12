@@ -3870,7 +3870,7 @@ export default function App(): React.JSX.Element {
         .map((item) => item.id),
     [isAnswerCollected, messages]
   )
-  /** 富聊天插件与默认页共用同一组宿主能力，避免插件另造一套发送/落盘逻辑。 */
+  /** 插件聊天页与默认页共用同一组宿主能力，避免插件另造一套发送/落盘逻辑。 */
   const pluginRich = useMemo<PluginRichBridge>(
     () => ({
       // 这个对象只在 ready 后真正被插件消费，此时 settings 一定已加载。
