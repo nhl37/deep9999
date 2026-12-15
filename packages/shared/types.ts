@@ -2353,12 +2353,19 @@ export interface CollectedAnswerInput {
 /** 路由发现相似旧缓冲、且用户点了「新建缓冲」时，主进程请求界面确认是否切换。 */
 export interface BufferSwitchRequest {
   requestId: string
+  /**
+   * suggest = 用户要新建，模型提示有相似旧缓冲（缺省，兼容旧消息）；
+   * switch = 路由自己要离开当前缓冲，必须先经用户确认。
+   */
+  mode?: 'suggest' | 'switch'
   level: 'high' | 'possible'
   bufferTitle: string
   size: string
   contentSize: string
   ageLabel: string
   score: number
+  /** mode = switch 时展示路由给出的切换理由。 */
+  reason?: string
 }
 
 /** 用户界面插件可接管的位置。 */

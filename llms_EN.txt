@@ -33,5 +33,6 @@ Developers who are sensitive to API costs, care about code privacy, bring their 
 ## Documents
 
 - README.md: full documentation, quick start, FAQ (Chinese)
+- README_EN.md: full documentation, quick start, FAQ (English)
 - LICENSING.md: MIT license and the proprietary core-package boundary
 - LICENSE.txt: MIT license text

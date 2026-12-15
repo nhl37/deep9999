@@ -769,7 +769,7 @@ function makeLocateRunner(options: {
 export function buildAutoTestNotice(language: 'zh' | 'en' = 'zh'): string {
   return language === 'en'
     ? [
-        '[Auto-test · default on] Auto-test is always on, and it all goes through run_verify (local, deterministic, no AI credits). Before writing files this turn, classify the change by what it can render: (1) browser-renderable UI — only an Electron app directory, or a Web project whose ROOT package.json has a dev/start/serve/preview script — gets a page step and is auto-testable through it (plus the browser step, which replays .aitest/browser.json click/type flows when that file exists). Java/Python/Go services, sub-directory Web apps without a root package.json, and embedded Chromium WebViews get no page step at all (url / cdpPort have nowhere to land) — treat them as class (3); (2) native GUI windows (Swing/JavaFX/Qt/GTK without WebView) cannot be auto-verified — never run the page step on them; (3) non-UI changes only need build; (4) mobile apps — Android (AndroidManifest.xml / build.gradle) or HarmonyOS (oh-package.json5 / build-profile.json5 / hvigorw) are auto-testable on an emulator or connected device via the device step; an iOS Swift Package (Package.swift) is auto-testable headlessly on Linux/macOS via the unit step running swift test, while an Xcode project needs macOS + Xcode and cannot be auto-verified on Linux. Decide the test route from this class before editing.',
+        '[Auto-test · default on] Auto-test is always on, and it all goes through run_verify (local, deterministic, no AI credits). Before writing files this turn, classify the change by what it can render: (1) browser-renderable UI — an Electron app directory, a Web project whose ROOT package.json has a dev/start/serve/preview script, or a static site with index.html at the root (served by the built-in static server and opened in the local Chromium) — gets a page step and is auto-testable through it (plus the browser step, which replays .aitest/browser.json click/type flows when that file exists). Java/Python/Go services, sub-directory Web apps with neither a root package.json nor a root index.html, and embedded Chromium WebViews get no page step at all (url / cdpPort have nowhere to land) — treat them as class (3); (2) native GUI windows (Swing/JavaFX/Qt/GTK without WebView) cannot be auto-verified — never run the page step on them; (3) non-UI changes only need build; (4) mobile apps — Android (AndroidManifest.xml / build.gradle) or HarmonyOS (oh-package.json5 / build-profile.json5 / hvigorw) are auto-testable on an emulator or connected device via the device step; an iOS Swift Package (Package.swift) is auto-testable headlessly on Linux/macOS via the unit step running swift test, while an Xcode project needs macOS + Xcode and cannot be auto-verified on Linux. Decide the test route from this class before editing.',
         'After editing, call run_verify once. For class (1) and (3), pass verify:true — it runs the build first and then, only if the plan contains page / browser / device steps, runs them in the same call, with the page check reusing that build. Never call build and page separately. For class (1) also pass this turn\'s page assertions inside the page object: page.expectText (text that must appear on the first screen), page.absentText (text that must not appear), page.expect (selectors that must be visible), e.g. {verify:true, page:{expectText:["New chat"]}}. When the change targets window behavior (e.g. start fullscreen), add page.window ({"fullscreen":true} / {"maximized":true}) — it launches a visible window and asserts the real main-process state; only apps that report window state (Deep9999 launched by the check) support it, and an unreported state fails. The page object is only valid when the page step runs (ids includes page or verify:true); passing it with ids that exclude page is a parameter error. The page step only enters the plan when this turn touches UI files, so on a clean tree or a backend-only change verify may run build alone — that is a normal result: do not retry to force a page check, and do not claim the UI was verified. Fix any failed step and re-run until it passes. If .aitest/browser.json exists, verify:true also replays it after the page check; when a click/type flow is needed, write that file from the page report\'s interactive elements. This runs locally and costs no AI credits.',
         'For class (4) mobile apps: run run_verify({ ids:["device"] }) first — when .aitest/mobile/android.json or .aitest/mobile/harmony.json does not exist yet, the device step launches the app and returns the real UI tree (id / text / desc) as a snapshot instead of failing. Use that snapshot to write the test content to the file (launch / tap / input / swipe / back / wait / assert; selectors only, no coordinates), then run run_verify({ ids:["device"] }) again to execute it on the emulator or a connected device. When several devices are attached the tool has no selector for them — ask the user to keep only one connected instead of retrying. For an iOS Swift Package, call run_verify({ ids:["unit"] }) to run swift test headlessly (the Swift toolchain must be installed). If no device/toolchain is available, say plainly that it was not verified — never pretend it ran.',
         'For class (2), pass ids ["build"] only. Do not run the page step and do not claim the UI was verified. State plainly in your answer that the native GUI could not be auto-verified this turn; build plus log checks are the only local evidence available.',
@@ -777,7 +777,7 @@ export function buildAutoTestNotice(language: 'zh' | 'en' = 'zh'): string {
         'Only say a check passed after you have seen its real result. Do not invent or predict test results, and do not write an "auto test result" block. Test progress and results are already shown in the tab: do not restate pass counts, and do not add closing lines like "changes made; typecheck and page check passed (2/2)". Answer only with what changed or the actual conclusion.'
       ].join('\n')
     : [
-        '【自动测试·AI 低成本测试】自动测试默认开启，统一走 run_verify（本地确定性执行，不耗 AI 额度）。动手写代码前，先按「本轮改动能渲染成什么」分类，再定测法：①网页类界面——只有「Electron 应用目录」或「项目根 package.json 含 dev/start/serve/preview 的 Web」——才会生成 page 步骤，可用它自动测；Java/Python/Go 服务、根目录没有 package.json 的子目录 Web、内嵌 Chromium WebView 都拿不到 page 步骤（传 url / cdpPort 也没用），按③处理；项目有 .aitest/browser.json 时还会跑 browser 步骤回放点击/输入流程；②原生 GUI 窗口（Swing/JavaFX/Qt/GTK，无 WebView）无法自动验证，不要对它跑 page 步骤；③非界面改动只需 build；④移动端应用——Android（AndroidManifest.xml / build.gradle）或 HarmonyOS（oh-package.json5 / build-profile.json5 / hvigorw）——可用 device 步骤在模拟器/真机上自动验证；iOS 的纯 Swift Package（Package.swift）可在 Linux/macOS 上用 unit 步骤跑 swift test 做无界面验证，Xcode 工程需要 macOS + Xcode，Linux 上无法自动验证。先分类再改。',
+        '【自动测试·AI 低成本测试】自动测试默认开启，统一走 run_verify（本地确定性执行，不耗 AI 额度）。动手写代码前，先按「本轮改动能渲染成什么」分类，再定测法：①网页类界面——「Electron 应用目录」「项目根 package.json 含 dev/start/serve/preview 的 Web」，以及「根目录有 index.html 的静态站点（无需 package.json，自查会用内置静态服务 + 本机 Chromium 打开真实页面）」——都会生成 page 步骤，可用它自动测；Java/Python/Go 服务、根目录既没有 package.json 也没有 index.html 的子目录 Web、内嵌 Chromium WebView 都拿不到 page 步骤（传 url / cdpPort 也没用），按③处理；项目有 .aitest/browser.json 时还会跑 browser 步骤回放点击/输入流程；②原生 GUI 窗口（Swing/JavaFX/Qt/GTK，无 WebView）无法自动验证，不要对它跑 page 步骤；③非界面改动只需 build；④移动端应用——Android（AndroidManifest.xml / build.gradle）或 HarmonyOS（oh-package.json5 / build-profile.json5 / hvigorw）——可用 device 步骤在模拟器/真机上自动验证；iOS 的纯 Swift Package（Package.swift）可在 Linux/macOS 上用 unit 步骤跑 swift test 做无界面验证，Xcode 工程需要 macOS + Xcode，Linux 上无法自动验证。先分类再改。',
         '改完文件只调用一次 run_verify：①③传 verify:true——它先构建，计划里有 page / browser / device 步骤才接着跑，页面用本次构建产物；不要拆成 build 一次、page 一次。①再在 page 对象里带本轮测试项：page.expectText（首屏必须出现的文案）、page.absentText（首屏不得出现的文案）、page.expect（必须可见的元素选择器），例如 {verify:true, page:{expectText:["新建会话"]}}。改到窗口行为（如启动即全屏）时加 page.window（{"fullscreen":true} / {"maximized":true}）：它以可见窗口启动并读主进程真实状态，只有会回报窗口状态的应用（自查拉起的 Deep9999）支持，取不到判失败。page 对象只在 page 步骤真的会跑时有效（ids 含 page 或 verify:true）；ids 明确不含 page 还传 page 会报参数错误。page 步骤只在本次改动涉及界面时才进计划，干净工作区或纯后端改动上 verify 可能只出构建——这是正常结果，不要为凑页面反复调用，也不要声称查过页面。项目有 .aitest/browser.json 时 verify 会在 page 后接着回放；需要点击/输入流程时，用 page 报告里的可交互元素写这个文件。哪步判失败就按那步修，修完再跑到通过。',
         '属于④移动端应用时：先调 run_verify({ ids:["device"] })——还没有 .aitest/mobile/android.json 或 .aitest/mobile/harmony.json 时，device 步骤会启动 App 并返回真实界面快照（节点 id / text / desc），不会直接判失败。用这份快照把测试内容写入对应文件（launch / tap / input / swipe / back / wait / assert，只用选择器，不用坐标），再调 run_verify({ ids:["device"] }) 在模拟器或真机上执行。连了多台设备时工具没有选择参数，先让用户只留一台，别反复重试。iOS 纯 Swift Package 调 run_verify({ ids:["unit"] }) 无界面跑 swift test（需已安装 Swift 工具链）。设备或工具链不可用就明说未验证，不要假装跑过。',
         '属于②时只传 ids:["build"]，不要跑 page 步骤，也不要声称验证过界面；在回答里明说本轮原生 GUI 无法自动验证，本地只有编译和日志这些证据。',
@@ -3549,6 +3549,64 @@ export function registerIpc(getWindow: () => BrowserWindow | null): void {
         debugLog.info(
           `[缓冲] 用户确认继续新建（模型提示「${switchSuggestion.title}」${switchSuggestion.score.toFixed(1)} 分）`
         )
+      }
+    }
+
+    // 路由自己要离开当前缓冲、切到另一份历史缓冲：先让用户确认，拒绝就留在当前缓冲。
+    // 用户点「新建缓冲」后的相似提示上面已经问过，这里不重复弹。
+    if (
+      !switchSuggestion &&
+      decision.action === 'select' &&
+      decision.bufferId &&
+      decision.bufferId !== currentSession?.id
+    ) {
+      const targetId = decision.bufferId
+      const candidate = decision.scoring?.candidates.find((item) => item.id === targetId)
+      const targetTitle = candidate?.title ?? getSession(targetId)?.title ?? targetId
+      const requestId = randomUUID()
+      // 与「新建缓冲」的相似提示共用确认框；超时或窗口销毁都按「不切换」兜底。
+      const confirmed = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => {
+          if (bufferSwitches.delete(requestId)) {
+            resolve(false)
+          }
+        }, 10 * 60 * 1000)
+        bufferSwitches.set(requestId, { resolve, timer })
+        if (event.sender.isDestroyed()) {
+          bufferSwitches.delete(requestId)
+          clearTimeout(timer)
+          resolve(false)
+          return
+        }
+        event.sender.send('chat:bufferSwitch', {
+          requestId,
+          mode: 'switch',
+          level: (candidate?.model ?? 0) >= 8 ? 'high' : 'possible',
+          bufferTitle: targetTitle,
+          size: '—',
+          contentSize: candidate ? String(Math.round(candidate.tokens)) : '未知',
+          ageLabel: candidate?.ageLabel ?? '',
+          score: candidate?.model ?? 0,
+          reason: decision.reason ?? ''
+        } satisfies BufferSwitchRequest)
+      })
+      if (confirmed) {
+        decision = {
+          ...decision,
+          reason: `${decision.reason ?? '切换缓冲'}（用户确认切换）`
+        }
+        debugLog.info(`[缓冲] 用户确认路由切换到「${targetTitle}」`)
+      } else {
+        decision = {
+          ...decision,
+          action: currentSession ? 'continue' : 'new',
+          bufferId: undefined,
+          continuation: undefined,
+          reason: `${decision.reason ?? '路由建议切换'}（用户未确认，${
+            currentSession ? '留在当前缓冲' : '改为新建缓冲'
+          }）`
+        }
+        debugLog.info(`[缓冲] 用户未确认路由切换到「${targetTitle}」，留在当前缓冲`)
       }
     }
 

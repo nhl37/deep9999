@@ -2461,17 +2461,23 @@ export default function App(): React.JSX.Element {
     const offApproval = window.api.chat.onApproval(handleApproval)
     const offBufferSwitch = window.api.chat.onBufferSwitch((request) => {
       const high = request.level === 'high'
+      const switching = request.mode === 'switch'
       void confirmDialog({
-        title: high ? '发现高度相似的缓冲' : '发现可能的缓冲',
-        message:
-          `缓冲名：${request.bufferTitle}\n` +
-          `缓冲大小：${request.contentSize} tokens（缓冲内容，只增不减）\n` +
-          `上次请求：${request.size} tokens（含系统提示、工具与临时文件）\n` +
-          `缓冲时间：${request.ageLabel}\n` +
-          `模型相关度：${request.score.toFixed(1)} 分\n\n` +
-          '切换会接着该缓冲的历史回答；继续新建则从空缓冲开始。',
+        title: switching ? '路由建议切换缓冲' : high ? '发现高度相似的缓冲' : '发现可能的缓冲',
+        message: switching
+          ? `缓冲名：${request.bufferTitle}\n` +
+            `缓冲大小：${request.contentSize} tokens（缓冲内容，只增不减）\n` +
+            (request.ageLabel ? `缓冲时间：${request.ageLabel}\n` : '') +
+            (request.reason ? `切换理由：${request.reason}\n` : '') +
+            '\n确认切换会离开当前缓冲、接着该缓冲的历史回答；取消则留在当前缓冲。'
+          : `缓冲名：${request.bufferTitle}\n` +
+            `缓冲大小：${request.contentSize} tokens（缓冲内容，只增不减）\n` +
+            `上次请求：${request.size} tokens（含系统提示、工具与临时文件）\n` +
+            `缓冲时间：${request.ageLabel}\n` +
+            `模型相关度：${request.score.toFixed(1)} 分\n\n` +
+            '切换会接着该缓冲的历史回答；继续新建则从空缓冲开始。',
         confirmLabel: '切换到该缓冲',
-        cancelLabel: '继续新建',
+        cancelLabel: switching ? '留在当前缓冲' : '继续新建',
         success: true
       }).then((useExisting) => {
         void window.api.chat.resolveBufferSwitch(request.requestId, useExisting)
